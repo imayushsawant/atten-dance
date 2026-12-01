@@ -1,5 +1,4 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router';
+import { useState, useMemo, type KeyboardEvent } from 'react';
 import {
   PenLineIcon,
   ShieldCheckIcon,
@@ -7,10 +6,6 @@ import {
   CalculatorIcon,
   HistoryIcon,
   RotateCcwIcon,
-  CheckIcon,
-  CloseIcon,
-  TargetIcon,
-  ChevronRightIcon,
 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { AttendanceRecord } from '@/lib/api';
@@ -35,48 +30,40 @@ type DemoTab = 'input' | 'recovery' | 'predictor' | 'history' | 'safe-skips';
 interface TabDefinition {
   id: DemoTab;
   label: string;
-  shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
   caption: string;
 }
 
 const DEMO_TABS: TabDefinition[] = [
   {
     id: 'input',
-    label: '1. Mark Attendance',
-    shortLabel: 'Mark Class',
+    label: 'Mark attendance',
     icon: PenLineIcon,
-    caption: 'Select Present or Bunk for sample sessions, then click "Save Sessions" below. The overall attendance above recalculates upon saving.',
+    caption: 'Mark a lecture or lab as present or bunked, then save to update the totals.',
   },
   {
     id: 'recovery',
-    label: '2. Recovery Calculator',
-    shortLabel: 'Recovery',
+    label: 'Recovery',
     icon: HeartPulseIcon,
-    badge: 'Near Target',
-    caption: 'See the exact consecutive lectures needed to recover standing. Notice how DBMS requires 4 classes to hit 75%.',
+    caption: 'Check how many classes in a row you need to reach your target.',
   },
   {
     id: 'predictor',
-    label: '3. Attendance Predictor',
-    shortLabel: 'Predictor',
+    label: 'Predictor',
     icon: CalculatorIcon,
-    caption: 'Simulate hypothetical attendance scenarios across subjects or overall to forecast future margins.',
+    caption: 'Try future attendance scenarios for one subject or your whole semester.',
   },
   {
     id: 'history',
-    label: '4. Verification History',
-    shortLabel: 'History',
+    label: 'History',
     icon: HistoryIcon,
-    caption: 'A timestamped ledger of every session logged in this demo. Cross-check dates and remove entries.',
+    caption: 'Review the sessions you logged, or remove an entry.',
   },
   {
     id: 'safe-skips',
-    label: '5. Safe Skips Buffer',
-    shortLabel: 'Safe Skips',
+    label: 'Safe skips',
     icon: ShieldCheckIcon,
-    caption: 'Instant visibility into how many classes you can afford to miss right now without breaching target threshold.',
+    caption: 'See how many lectures or labs you can miss while meeting the target.',
   },
 ];
 
@@ -190,21 +177,37 @@ export function InteractiveDemo() {
   const currentOverallPct = analytics.overall.percentage;
   const isSafe = currentOverallPct >= analytics.threshold;
 
+  function handleTabKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const index = DEMO_TABS.findIndex((tab) => tab.id === activeTab);
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        nextIndex = (index - 1 + DEMO_TABS.length) % DEMO_TABS.length;
+        break;
+      case 'ArrowRight':
+        nextIndex = (index + 1) % DEMO_TABS.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = DEMO_TABS.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setActiveTab(DEMO_TABS[nextIndex].id);
+    event.currentTarget.querySelectorAll('button')[nextIndex]?.focus();
+  }
+
   return (
     <div className="w-full">
       {/* Outer Ledger Container */}
       <div className="ledger-card overflow-hidden shadow-xs border-border-strong/60 transition-all duration-300">
         {/* Top Control Bar: Context & Quick Actions */}
-        <div className="border-b border-border-subtle bg-panel/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forest-800 text-text-on-dark shadow-2xs">
-              <TargetIcon className="h-3 w-3 text-accent" />
-              <span>Interactive Live Demo</span>
-            </span>
-            <span className="text-xs text-text-secondary font-medium">
-              Sample college semester • In-memory state
-            </span>
-          </div>
+        <div className="border-b border-border-subtle bg-card p-4 sm:p-5 flex items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-text-primary">{INITIAL_SEMESTER.name}</span>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             {/* Reset Demo Button */}
@@ -214,7 +217,7 @@ export function InteractiveDemo() {
               title="Reset all demo actions"
             >
               <RotateCcwIcon className="h-3.5 w-3.5" />
-              <span>Reset Demo</span>
+              <span>Reset demo</span>
             </button>
           </div>
         </div>
@@ -282,24 +285,27 @@ export function InteractiveDemo() {
 
         {/* Action Toast Alert Banner */}
         {lastActionToast && (
-          <div className="bg-ok-bg/30 border-b border-ok/30 px-4 py-2 flex items-center justify-between text-xs text-ok animate-fade-in font-medium">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-ok animate-pulse" />
-              <span>{lastActionToast}</span>
-            </div>
-            <span className="text-[11px] opacity-75">Updated all views in real time</span>
-          </div>
+          <p role="status" className="bg-ok-bg border-b border-border-subtle px-4 py-2 text-xs text-text-primary font-medium">
+            {lastActionToast}
+          </p>
         )}
 
         {/* Feature Navigation Tabs */}
         <div className="border-b border-border-subtle bg-panel/30 overflow-x-auto hide-scrollbar">
-          <div className="flex p-2 gap-1.5 min-w-max">
+          <div
+            className="flex p-2 gap-1.5 min-w-max"
+            role="tablist"
+            aria-label="Demo views"
+            onKeyDown={handleTabKeys}
+          >
             {DEMO_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  id={`demo-tab-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
                     'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer border',
@@ -308,6 +314,8 @@ export function InteractiveDemo() {
                       : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-card/60'
                   )}
                   aria-selected={isActive}
+                  aria-controls={`demo-view-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
                   role="tab"
                 >
                   <Icon
@@ -317,11 +325,6 @@ export function InteractiveDemo() {
                     )}
                   />
                   <span>{tab.label}</span>
-                  {tab.badge && (
-                    <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-warn/15 text-warn border border-warn/30">
-                      {tab.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -329,20 +332,20 @@ export function InteractiveDemo() {
         </div>
 
         {/* Active Feature Caption */}
-        <div className="bg-card px-5 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="text-xs text-text-secondary leading-relaxed">
-            <span className="font-semibold text-text-primary mr-1.5">
-              {DEMO_TABS.find((t) => t.id === activeTab)?.shortLabel}:
-            </span>
-            {DEMO_TABS.find((t) => t.id === activeTab)?.caption}
-          </div>
-          <span className="text-[11px] text-text-muted shrink-0">
-            Real production UI component
-          </span>
-        </div>
+        <p className="bg-card px-5 py-3 border-b border-border-subtle text-sm text-text-secondary leading-relaxed">
+          {DEMO_TABS.find((tab) => tab.id === activeTab)?.caption}
+        </p>
 
         {/* Production Component Render Area */}
-        <div className="p-4 sm:p-6 md:p-8 bg-page/40 min-h-[460px] overflow-hidden">
+        {DEMO_TABS.filter((tab) => tab.id !== activeTab).map(({ id }) => (
+          <div key={id} id={`demo-view-${id}`} role="tabpanel" aria-labelledby={`demo-tab-${id}`} hidden />
+        ))}
+        <div
+          id={`demo-view-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`demo-tab-${activeTab}`}
+          className="p-4 sm:p-6 md:p-8 bg-page/40 min-h-[460px] overflow-hidden"
+        >
           {activeTab === 'input' && (
             <div className="animate-fade-in">
               <InputPage
@@ -401,33 +404,9 @@ export function InteractiveDemo() {
           )}
         </div>
 
-        {/* Demo Footer & Immediate CTA Banner */}
-        <div className="p-5 sm:p-6 bg-card border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
-              <span>Sample data. Sign up to track your own courses.</span>
-            </p>
-            <p className="text-[11px] text-text-secondary mt-0.5">
-              All demo interactions are client-side. Refreshing resets the session.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Link
-              to="/login?mode=signup"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-forest-800 dark:bg-cta-bg px-5 py-2.5 text-xs font-medium text-text-on-dark hover:opacity-95 transition-opacity shadow-xs"
-            >
-              <span>Sign up to track your own</span>
-              <ChevronRightIcon className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              to="/login?mode=login"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-border-strong text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-panel transition-colors"
-            >
-              Log in
-            </Link>
-          </div>
-        </div>
+        <p className="px-5 py-3 bg-card border-t border-border-subtle text-xs text-text-secondary">
+          Refreshing the page resets the demo.
+        </p>
       </div>
     </div>
   );
