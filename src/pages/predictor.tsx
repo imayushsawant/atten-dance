@@ -108,8 +108,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
   if (error || !analytics) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center max-w-md mx-auto py-12">
-        <span className="eyebrow mb-2">No Active Semester</span>
-        <h1 className="font-serif text-2xl font-normal text-text-primary mb-2">
+        <h1 className="font-heading text-2xl font-normal text-text-primary mb-2">
           Predictor Unavailable
         </h1>
         <p className="text-sm text-text-secondary">{error || 'Failed to load analytics.'}</p>
@@ -308,15 +307,15 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-forest-700 dark:text-text-primary">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-accent dark:text-text-primary">
             {icon}
           </div>
-          <h2 className="font-serif text-base font-normal text-text-primary">
+          <h2 className="font-heading text-base font-normal text-text-primary">
             {type === 'lecture' ? 'Lectures Simulation' : 'Labs Simulation'}
           </h2>
         </div>
 
-        <div className="ledger-card divide-y divide-border-subtle overflow-hidden">
+        <div className="app-panel divide-y divide-border-subtle overflow-hidden">
           {sectionEntries.map((entry) => {
             const label = getEntryLabel(entry);
             const instancesOfKind = entries.filter(e => e.subjectId === entry.subjectId && e.type === entry.type);
@@ -336,7 +335,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                     {entry.subjectName}
                   </p>
                   {label && (
-                    <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                    <span className="status-badge shrink-0">
                       {label}
                     </span>
                   )}
@@ -399,8 +398,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
       <div className={cn("flex flex-col sm:flex-row sm:items-end justify-between gap-4", hideHeader && "sm:items-center")}>
         {!hideHeader ? (
           <div>
-            <span className="eyebrow">Workspace / Predictor</span>
-            <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+            <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
               Scenario simulator
             </h1>
             <p className="text-xs text-text-secondary mt-1">
@@ -409,7 +407,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="eyebrow">Interactive Simulator</span>
+            <span className="app-meta">Interactive Simulator</span>
             <span className="text-xs text-text-muted">• Live Projection</span>
           </div>
         )}
@@ -421,7 +419,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
               onClick={() => setMode('overall')}
               className={cn(
                 "px-3 py-1 text-[11px] font-semibold tracking-wider uppercase rounded-md transition-colors",
-                mode === 'overall' ? "bg-forest-800 dark:bg-cta-bg text-text-on-dark shadow-xs" : "text-text-muted hover:text-text-primary"
+                mode === 'overall' ? "bg-primary text-on-primary shadow-xs" : "text-text-muted hover:text-text-primary"
               )}
             >
               Overall
@@ -430,7 +428,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
               onClick={() => setMode('subject')}
               className={cn(
                 "px-3 py-1 text-[11px] font-semibold tracking-wider uppercase rounded-md transition-colors",
-                mode === 'subject' ? "bg-forest-800 dark:bg-cta-bg text-text-on-dark shadow-xs" : "text-text-muted hover:text-text-primary"
+                mode === 'subject' ? "bg-primary text-on-primary shadow-xs" : "text-text-muted hover:text-text-primary"
               )}
             >
               Subject
@@ -457,20 +455,20 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
         {/* Left Column: Predicted Outcome Cards (4 cols on desktop) */}
         <div className="lg:col-span-5 space-y-6">
           {/* Predicted Overall Card */}
-          <div className="ledger-card p-6 text-center">
-            <span className="eyebrow text-[10px]">
+          <div className="app-panel p-5 text-center">
+            <span className="app-meta text-[10px]">
               {hasModifications ? 'Predicted Overall' : 'Current Overall Attendance'}
             </span>
             <div className="flex items-baseline justify-center gap-1 mt-2">
               <span
                 className={cn(
-                  'font-serif text-5xl font-semibold tracking-tight',
+                  'metric tracking-tight',
                   getColor(hasModifications ? predictedOverallPercentage : overall.percentage)
                 )}
               >
                 {(hasModifications ? predictedOverallPercentage : overall.percentage).toFixed(1)}
               </span>
-              <span className="font-serif text-2xl font-semibold text-text-secondary">%</span>
+              <span className="font-heading text-2xl font-semibold text-text-secondary">%</span>
             </div>
 
             {hasModifications ? (
@@ -481,10 +479,10 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                 {hasDiff && (
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shadow-2xs',
+                      'status-badge',
                       isOverallPositive
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
-                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                        ? 'bg-ok-bg text-ok border-ok-border'
+                        : 'bg-risk-bg text-risk border-risk-border'
                     )}
                   >
                     {isOverallPositive ? (
@@ -504,11 +502,11 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
 
             <div className="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-border-subtle text-xs">
               <div className="rounded-lg bg-panel/40 p-2.5">
-                <span className="eyebrow text-[9px] block mb-1">
+                <span className="app-meta text-[9px] block mb-1">
                   {hasModifications ? 'Projected Attended' : 'Attended'}
                 </span>
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="font-serif text-xl font-semibold text-text-primary">
+                  <span className="font-heading text-xl font-semibold text-text-primary">
                     {hasModifications ? newOverallAttendedSum : overall.attended}
                   </span>
                   {hasModifications && newOverallAttendedSum !== overall.attended && (
@@ -519,11 +517,11 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                 </div>
               </div>
               <div className="rounded-lg bg-panel/40 p-2.5">
-                <span className="eyebrow text-[9px] block mb-1">
+                <span className="app-meta text-[9px] block mb-1">
                   {hasModifications ? 'Projected Total' : 'Total Sessions'}
                 </span>
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="font-serif text-xl font-semibold text-text-primary">
+                  <span className="font-heading text-xl font-semibold text-text-primary">
                     {hasModifications ? newOverallTotalSum : overall.total}
                   </span>
                   {hasModifications && newOverallTotalSum !== overall.total && (
@@ -537,9 +535,8 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
           </div>
 
           {/* Subject Breakdown in simulation (hidden on mobile to keep interactive simulators immediately reachable) */}
-          <div className="hidden lg:block ledger-card p-6">
-            <span className="eyebrow text-[10px] block mb-1">Subject Impact</span>
-            <h3 className="font-serif text-lg font-normal text-text-primary mb-4">
+          <div className="hidden lg:block app-panel p-5">
+            <h3 className="font-heading text-lg font-normal text-text-primary mb-4">
               Projected subject scores
             </h3>
 
@@ -555,7 +552,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                   <div key={s.subjectId} className="p-3 rounded-lg border border-border-subtle bg-panel/20 text-xs">
                     <div className="flex justify-between items-center mb-1.5">
                       <span className="font-medium text-text-primary truncate pr-2">{s.subjectName}</span>
-                      <span className={cn('font-serif font-semibold text-sm tabular-nums', getColor(displayPercentage))}>
+                      <span className={cn('font-heading font-semibold text-sm tabular-nums', getColor(displayPercentage))}>
                         {displayPercentage.toFixed(1)}%
                       </span>
                     </div>
@@ -566,10 +563,10 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                           <span className="line-through">Base: {s.combined.percentage.toFixed(1)}%</span>
                           <span
                             className={cn(
-                              'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border',
+                              'status-badge',
                               isPositive
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
-                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                                ? 'bg-ok-bg text-ok border-ok-border'
+                                : 'bg-risk-bg text-risk border-risk-border'
                             )}
                           >
                             {isPositive ? (
@@ -601,10 +598,9 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
         {/* Right Column: Interactive Simulators (7 cols on desktop) */}
         <div className="lg:col-span-7 space-y-6">
           {mode === 'overall' ? (
-            <div className="ledger-card p-6 space-y-6">
+            <div className="app-panel p-5 space-y-6">
               <div>
-                <span className="eyebrow">Global Simulators</span>
-                <h2 className="font-serif text-xl font-normal text-text-primary mt-1">
+                <h2 className="font-heading text-xl font-normal text-text-primary mt-1">
                   Adjust session counts
                 </h2>
                 <p className="text-xs text-text-secondary mt-1">
@@ -615,7 +611,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
               <div className="space-y-6 pt-2 border-t border-border-subtle">
                 <div className="space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
-                    <BookOpenIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
+                    <BookOpenIcon className="h-4 w-4 text-accent" />
                     Lectures Simulation
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
@@ -636,7 +632,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                 
                 <div className="space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
-                    <FlaskConicalIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
+                    <FlaskConicalIcon className="h-4 w-4 text-accent" />
                     Labs Simulation
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
@@ -690,7 +686,7 @@ function Stepper({
 }) {
   return (
     <div className="flex flex-col items-center p-3 rounded-lg border border-border-subtle bg-panel/30">
-      <span className="eyebrow text-[10px] mb-2">{label}</span>
+      <span className="app-meta text-[10px] mb-2">{label}</span>
       <div className="flex items-center justify-between w-full">
         <button 
           onClick={() => onChange(-1)}
@@ -699,7 +695,7 @@ function Stepper({
         >
           <MinusIcon className="h-3 w-3" />
         </button>
-        <span className={cn('font-serif text-xl font-semibold', value > 0 ? color : 'text-text-primary')}>
+        <span className={cn('font-heading text-xl font-semibold', value > 0 ? color : 'text-text-primary')}>
           {value}
         </span>
         <button 

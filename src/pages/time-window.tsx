@@ -20,7 +20,6 @@ import {
 } from '@/components/icons';
 import { api } from '@/lib/api';
 import type { TimeWindowAnalytics } from '@/lib/api';
-import { useTheme } from '@/lib/theme-provider';
 import { cn } from '@/lib/utils';
 import {
   BarChart,
@@ -36,22 +35,19 @@ import {
   CartesianGrid,
 } from 'recharts';
 
-function getChartStyles(resolved: 'dark' | 'light') {
-  const isDark = resolved === 'dark';
-  return {
-    tick: isDark ? '#7F8C80' : '#8A8F85',
-    grid: isDark ? '#233229' : '#E6E1D5',
-    tooltipBg: isDark ? '#16211B' : '#FBF9F5',
-    tooltipBorder: isDark ? '#33463B' : '#D9D3C4',
-    tooltipColor: isDark ? '#F1EDE0' : '#1F3329',
-    legendColor: isDark ? '#B7BFB2' : '#5E665E',
-    lectures: isDark ? '#E8794F' : '#25392F',
-    labs: isDark ? '#9DB38A' : '#7A8B6A',
-    ok: isDark ? '#9DB38A' : '#7A8B6A',
-    warn: isDark ? '#E3B766' : '#D4A04A',
-    risk: isDark ? '#E27D67' : '#C65F4A',
-  };
-}
+const chartStyles = {
+  tick: 'var(--muted-ink)',
+  grid: 'var(--line)',
+  tooltipBg: 'var(--surface)',
+  tooltipBorder: 'var(--line)',
+  tooltipColor: 'var(--ink)',
+  legendColor: 'var(--muted-ink)',
+  lectures: 'var(--accent)',
+  labs: 'var(--muted-ink)',
+  ok: 'var(--positive-ink)',
+  warn: 'var(--accent)',
+  risk: 'var(--negative-ink)',
+};
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr + 'T00:00:00');
@@ -88,10 +84,19 @@ function CalendarPicker({
       }
     }
     if (open) {
+      function closeOnEscape(event: KeyboardEvent) {
+        if (event.key !== 'Escape') return;
+        setOpen(false);
+        document.getElementById(id)?.focus();
+      }
       document.addEventListener('mousedown', handleClick);
-      return () => document.removeEventListener('mousedown', handleClick);
+      document.addEventListener('keydown', closeOnEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClick);
+        document.removeEventListener('keydown', closeOnEscape);
+      };
     }
-  }, [open]);
+  }, [open, id]);
 
   useEffect(() => {
     if (value) setViewMonth(new Date(value + 'T00:00:00'));
@@ -116,17 +121,19 @@ function CalendarPicker({
 
   return (
     <div className={cn("flex-1 space-y-1.5 relative", open && "z-50")} ref={containerRef}>
-      <label htmlFor={id} className="eyebrow text-[10px] block">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <button
         id={id}
         type="button"
+        aria-expanded={open}
+        aria-controls={id + '-calendar'}
         onClick={() => setOpen(!open)}
         className={cn(
           'w-full flex items-center gap-2 rounded-lg border bg-card px-3.5 py-2.5 text-xs text-left outline-none transition-colors',
           open
-            ? 'border-forest-800 dark:border-accent'
+            ? 'border-accent'
             : 'border-border-strong hover:border-text-muted',
           !value && 'text-text-muted'
         )}
@@ -136,20 +143,22 @@ function CalendarPicker({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-[100] mt-2 w-full min-w-[280px] ledger-card p-4 shadow-xl animate-fade-in">
+        <div id={id + '-calendar'} className={cn("app-popover time-window-popover absolute top-full z-[100] mt-2", id === "tw-end-date" ? "right-0" : "left-0")}>
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-border-subtle">
             <button
               type="button"
+              aria-label="Previous month"
               onClick={() => setViewMonth(subMonths(viewMonth, 1))}
               className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary transition-colors"
             >
               <ChevronLeftIcon className="h-4 w-4" />
             </button>
-            <span className="font-serif text-sm font-medium text-text-primary">
+            <span className="font-heading text-sm font-medium text-text-primary">
               {format(viewMonth, 'MMMM yyyy')}
             </span>
             <button
               type="button"
+              aria-label="Next month"
               onClick={() => setViewMonth(addMonths(viewMonth, 1))}
               className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary transition-colors"
             >
@@ -182,9 +191,9 @@ function CalendarPicker({
                     'flex items-center justify-center rounded-md py-1.5 text-xs font-medium transition-colors',
                     !inMonth && 'opacity-25',
                     isSelected
-                      ? 'bg-forest-800 dark:bg-cta-bg text-text-on-dark font-semibold'
+                      ? 'bg-primary text-on-primary font-semibold'
                       : 'hover:bg-panel text-text-primary',
-                    today && !isSelected && 'text-forest-800 dark:text-accent font-semibold ring-1 ring-border-strong'
+                    today && !isSelected && 'text-accent font-semibold ring-1 ring-border-strong'
                   )}
                 >
                   {format(day, 'd')}
@@ -205,7 +214,6 @@ export default function TimeWindowPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
-  const { resolved } = useTheme();
 
   async function handleAnalyze() {
     if (!startDate || !endDate) {
@@ -238,7 +246,7 @@ export default function TimeWindowPage() {
     }
   }
 
-  const cs = getChartStyles(resolved);
+  const cs = chartStyles;
 
   const barChartData = analytics
     ? analytics.stats.map((s) => ({
@@ -268,8 +276,7 @@ export default function TimeWindowPage() {
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
       <div>
-        <span className="eyebrow">Workspace / Time Window</span>
-        <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+        <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
           Time window analysis
         </h1>
         <p className="text-xs text-text-secondary mt-1">
@@ -278,8 +285,8 @@ export default function TimeWindowPage() {
       </div>
 
       {/* Date Range Picker Card */}
-      <div className="ledger-card p-6 relative z-20">
-        <span className="eyebrow block mb-3">Select Date Range</span>
+      <div className="app-panel p-5 relative z-20">
+        <span className="app-meta block mb-3">Select Date Range</span>
 
         <div className="flex flex-col sm:flex-row sm:items-end gap-4">
           <CalendarPicker
@@ -303,10 +310,10 @@ export default function TimeWindowPage() {
           <button
             onClick={handleAnalyze}
             disabled={loading || !startDate || !endDate}
-            className="flex items-center justify-center gap-2 rounded-lg bg-forest-800 dark:bg-cta-bg px-6 py-2.5 text-xs font-medium text-text-on-dark transition-opacity hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed sm:w-auto"
+            className="app-button app-button-primary disabled:opacity-40 disabled:cursor-not-allowed sm:w-auto"
           >
             {loading ? (
-              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-text-on-dark border-t-transparent" />
+              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-on-primary border-t-transparent" />
             ) : (
               <SearchIcon className="h-3.5 w-3.5" />
             )}
@@ -332,9 +339,9 @@ export default function TimeWindowPage() {
 
       {/* Empty State */}
       {!loading && hasSearched && !analytics && !error && (
-        <div className="ledger-card p-12 text-center">
+        <div className="app-panel p-12 text-center">
           <TimeWindowIcon className="h-10 w-10 text-text-muted mx-auto mb-2 opacity-50" />
-          <h2 className="font-serif text-lg font-normal text-text-primary">No sessions logged in this window</h2>
+          <h2 className="font-heading text-lg font-normal text-text-primary">No sessions logged in this window</h2>
           <p className="text-xs text-text-muted mt-1">Try expanding the date range.</p>
         </div>
       )}
@@ -343,9 +350,9 @@ export default function TimeWindowPage() {
       {!loading && analytics && (
         <div className="space-y-6 animate-fade-in">
           {/* Summary Pill Bar */}
-          <div className="ledger-panel p-4 flex flex-wrap items-center gap-4 text-xs">
+          <div className="inset-panel p-4 flex flex-wrap items-center gap-4 text-xs">
             <div className="flex items-center gap-2">
-              <TimeWindowIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
+              <TimeWindowIcon className="h-4 w-4 text-accent" />
               <span className="font-medium text-text-primary">{formatDate(analytics.startDate)}</span>
               <span className="text-text-muted">→</span>
               <span className="font-medium text-text-primary">{formatDate(analytics.endDate)}</span>
@@ -358,9 +365,9 @@ export default function TimeWindowPage() {
 
           {/* KPI Strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="ledger-card p-5 text-center">
-              <span className="eyebrow text-[10px]">Window Overall</span>
-              <div className="font-serif text-4xl font-semibold text-text-primary mt-2">
+            <div className="app-panel p-5 text-center">
+              <span className="app-meta text-[10px]">Window Overall</span>
+              <div className="metric text-text-primary mt-2">
                 {analytics.overall.percentage.toFixed(1)}%
               </div>
               <p className="text-xs text-text-muted mt-1">
@@ -368,15 +375,15 @@ export default function TimeWindowPage() {
               </p>
             </div>
 
-            <div className="ledger-card p-5 text-center">
-              <span className="eyebrow text-[10px]">Window Lectures</span>
+            <div className="app-panel p-5 text-center">
+              <span className="app-meta text-[10px]">Window Lectures</span>
               {(() => {
                 const lTotal = analytics.stats.reduce((a, s) => a + s.lecture.total, 0);
                 const lAttended = analytics.stats.reduce((a, s) => a + s.lecture.attended, 0);
                 const lPct = lTotal > 0 ? (lAttended / lTotal) * 100 : 100;
                 return (
                   <>
-                    <div className="font-serif text-4xl font-semibold text-text-primary mt-2">
+                    <div className="metric text-text-primary mt-2">
                       {lPct.toFixed(1)}%
                     </div>
                     <p className="text-xs text-text-muted mt-1">
@@ -387,15 +394,15 @@ export default function TimeWindowPage() {
               })()}
             </div>
 
-            <div className="ledger-card p-5 text-center">
-              <span className="eyebrow text-[10px]">Window Labs</span>
+            <div className="app-panel p-5 text-center">
+              <span className="app-meta text-[10px]">Window Labs</span>
               {(() => {
                 const labTotal = analytics.stats.reduce((a, s) => a + s.lab.total, 0);
                 const labAttended = analytics.stats.reduce((a, s) => a + s.lab.attended, 0);
                 const labPct = labTotal > 0 ? (labAttended / labTotal) * 100 : 100;
                 return (
                   <>
-                    <div className="font-serif text-4xl font-semibold text-text-primary mt-2">
+                    <div className="metric text-text-primary mt-2">
                       {labPct.toFixed(1)}%
                     </div>
                     <p className="text-xs text-text-muted mt-1">
@@ -408,10 +415,9 @@ export default function TimeWindowPage() {
           </div>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="ledger-card p-6">
-              <span className="eyebrow">Window Breakdown</span>
-              <h3 className="font-serif text-lg font-normal text-text-primary mt-1 mb-4">
+          <div className="panel-pair">
+            <div className="app-panel p-5">
+              <h3 className="font-heading text-lg font-normal text-text-primary mt-1 mb-4">
                 Lectures vs Labs
               </h3>
               <div className="h-60">
@@ -428,9 +434,8 @@ export default function TimeWindowPage() {
               </div>
             </div>
 
-            <div className="ledger-card p-6">
-              <span className="eyebrow">Window Ratio</span>
-              <h3 className="font-serif text-lg font-normal text-text-primary mt-1 mb-4">
+            <div className="app-panel p-5">
+              <h3 className="font-heading text-lg font-normal text-text-primary mt-1 mb-4">
                 Attended vs Skipped
               </h3>
               <div className="h-60">

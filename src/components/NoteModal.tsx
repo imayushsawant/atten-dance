@@ -1,11 +1,8 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useEffect, useId, useMemo } from 'react';
+import { AppDialog } from '@/components/app-dialog';
 import {
-  CloseIcon,
   SaveIcon,
   TrashIcon,
-  StickyNoteIcon,
-  CalendarIcon,
 } from '@/components/icons';
 import { format, differenceInCalendarDays } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -37,7 +34,7 @@ export default function NoteModal({
   const [startDate, setStartDate] = useState(date);
   const [endDate, setEndDate] = useState(initialEndDate || date);
   const [saving, setSaving] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fieldId = useId();
 
   useEffect(() => {
     if (isOpen) {
@@ -47,11 +44,6 @@ export default function NoteModal({
     }
   }, [isOpen, date, initialEndDate, initialContent]);
 
-  useEffect(() => {
-    if (isOpen && textareaRef.current) {
-      setTimeout(() => textareaRef.current?.focus(), 100);
-    }
-  }, [isOpen]);
 
   const durationDays = useMemo(() => {
     try {
@@ -100,7 +92,7 @@ export default function NoteModal({
     text.trim() !== initialContent.trim() ||
     startDate !== date ||
     endDate !== (initialEndDate || date);
-  const canSave = text.trim().length > 0 && !isOverLimit && (hasChanges || initialContent.trim().length === 0);
+  const canSave = Boolean(startDate && endDate) && text.trim().length > 0 && !isOverLimit && (hasChanges || initialContent.trim().length === 0);
 
   async function handleSave() {
     if (!canSave) return;
@@ -125,162 +117,51 @@ export default function NoteModal({
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Escape') {
-      onClose();
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canSave) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canSave && !saving) {
+      e.preventDefault();
       handleSave();
     }
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-xs animate-fade-in"
-        onClick={onClose}
-      />
-
-      {/* Modal Card */}
-      <div
-        className="relative w-full max-w-lg ledger-card shadow-xl animate-fade-in overflow-y-auto max-h-[calc(100dvh-2rem)] overscroll-contain"
-        onKeyDown={handleKeyDown}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-border-subtle">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warn/15 text-warn">
-              <StickyNoteIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="eyebrow text-[10px]">
-                {durationDays > 1 ? `Multi-day Note (${durationDays} days)` : 'Day Note'}
-              </span>
-              <h3 className="font-serif text-lg font-normal text-text-primary">
-                Record a note
-              </h3>
-              <p className="text-xs text-text-muted mt-0.5">{dateRangeSummary}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-panel hover:text-text-primary transition-colors"
-          >
-            <CloseIcon className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Date Range Inputs */}
-        <div className="px-6 py-4 bg-panel/40 border-b border-border-subtle">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="eyebrow text-[10px] block mb-1.5 flex items-center gap-1.5">
-                <CalendarIcon className="h-3 w-3 text-forest-800 dark:text-accent" />
-                From Date
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => handleStartDateChange(e.target.value)}
-                className="w-full rounded-md border border-border-strong bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
-              />
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="eyebrow text-[10px] flex items-center gap-1.5">
-                  <CalendarIcon className="h-3 w-3 text-forest-800 dark:text-accent" />
-                  To Date
-                </label>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-chip text-[10px] font-semibold text-text-primary">
-                  {durationDays} {durationDays === 1 ? 'day' : 'days'}
-                </span>
-              </div>
-              <input
-                type="date"
-                min={startDate}
-                value={endDate}
-                onChange={(e) => handleEndDateChange(e.target.value)}
-                className="w-full rounded-md border border-border-strong bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Content Body */}
-        <div className="px-6 py-4">
-          <textarea
-            ref={textareaRef}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Add note details for this day..."
-            maxLength={MAX_NOTE_LENGTH + 10}
-            className={cn(
-              'w-full h-28 resize-none rounded-lg border bg-card p-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none transition-colors',
-              isOverLimit
-                ? 'border-risk'
-                : 'border-border-strong focus:border-forest-800 dark:focus:border-accent'
-            )}
-          />
-
-          <div className="flex items-center justify-between mt-2 px-0.5">
-            <p className="text-[11px] text-text-muted">
-              {text.trim().length > 0 ? 'Ctrl+Enter to save' : ''}
-            </p>
-            <p
-              className={cn(
-                'text-[11px] font-medium tabular-nums',
-                isOverLimit
-                  ? 'text-risk'
-                  : charCount > MAX_NOTE_LENGTH * 0.85
-                    ? 'text-warn'
-                    : 'text-text-muted'
-              )}
-            >
-              {charCount}/{MAX_NOTE_LENGTH}
-            </p>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between px-6 pb-6 pt-2">
-          <div>
-            {onDelete && initialContent.trim().length > 0 && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={saving}
-                className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-risk bg-risk-bg/60 hover:bg-risk-bg transition-colors disabled:opacity-40"
-              >
-                <TrashIcon className="h-3.5 w-3.5" />
-                Delete
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-border-strong bg-card px-4 py-2 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!canSave || saving}
-              className={cn(
-                'flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-medium transition-colors',
-                'bg-forest-800 dark:bg-cta-bg text-text-on-dark hover:opacity-95',
-                'disabled:opacity-40 disabled:cursor-not-allowed'
-              )}
-            >
-              <SaveIcon className="h-3.5 w-3.5" />
-              {saving ? 'Saving…' : 'Save Note'}
-            </button>
-          </div>
-        </div>
+  return (
+    <AppDialog title="Record a note" onClose={onClose} onKeyDown={handleKeyDown}>
+      <p className="app-meta mb-4">{dateRangeSummary}</p>
+      <div className="form-pair grid grid-cols-2 gap-3 mb-4">
+        <label>
+          <span className="field-label">Start date</span>
+          <input className="w-full" type="date" value={startDate} onChange={(event) => handleStartDateChange(event.target.value)} />
+        </label>
+        <label>
+          <span className="field-label">End date</span>
+          <input className="w-full" type="date" min={startDate} value={endDate} onChange={(event) => handleEndDateChange(event.target.value)} />
+        </label>
       </div>
-    </div>,
-    document.body
+      <label htmlFor={fieldId} className="field-label">Note</label>
+      <textarea
+        id={fieldId}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        placeholder="Add note details for this day…"
+        maxLength={MAX_NOTE_LENGTH + 10}
+        aria-invalid={isOverLimit}
+        aria-describedby={fieldId + '-count'}
+        className="w-full min-h-28"
+      />
+      <div className="mt-2 flex justify-between gap-2">
+        <p className="app-meta">Ctrl+Enter to save</p>
+        <p id={fieldId + '-count'} className={cn('app-meta tabular-nums', isOverLimit && 'text-risk')}>{charCount}/{MAX_NOTE_LENGTH}</p>
+      </div>
+      <div className="app-dialog-footer">
+        {onDelete && initialContent.trim() && (
+          <button type="button" onClick={handleDelete} disabled={saving} className="app-button app-button-danger mr-auto">
+            <TrashIcon aria-hidden="true" /> Delete
+          </button>
+        )}
+        <button type="button" onClick={onClose} className="app-button">Cancel</button>
+        <button type="button" onClick={handleSave} disabled={!canSave || saving} className="app-button app-button-primary">
+          <SaveIcon aria-hidden="true" /> {saving ? 'Saving…' : 'Save note'}
+        </button>
+      </div>
+    </AppDialog>
   );
 }

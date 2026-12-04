@@ -202,9 +202,9 @@ export function InteractiveDemo() {
   }
 
   return (
-    <div className="w-full">
-      {/* Outer Ledger Container */}
-      <div className="ledger-card overflow-hidden shadow-xs border-border-strong/60 transition-all duration-300">
+    <div className="demo-interface w-full">
+      {/* Demo Workspace */}
+      <div className="app-panel overflow-hidden">
         {/* Top Control Bar: Context & Quick Actions */}
         <div className="border-b border-border-subtle bg-card p-4 sm:p-5 flex items-center justify-between gap-3">
           <span className="text-sm font-semibold text-text-primary">{INITIAL_SEMESTER.name}</span>
@@ -213,7 +213,7 @@ export function InteractiveDemo() {
             {/* Reset Demo Button */}
             <button
               onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-strong bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-panel transition-colors cursor-pointer"
+              className="app-button"
               title="Reset all demo actions"
             >
               <RotateCcwIcon className="h-3.5 w-3.5" />
@@ -223,14 +223,14 @@ export function InteractiveDemo() {
         </div>
 
         {/* Live KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border-subtle bg-card border-b border-border-subtle">
+        <div className="metric-strip border-b border-border-subtle">
           {/* Overall Attendance */}
           <div className="p-3.5 sm:p-4">
-            <span className="eyebrow text-[10px] block mb-1">Overall Percentage</span>
-            <div className="flex items-baseline gap-1.5">
+            <span className="app-meta text-[10px] block mb-1">Overall Percentage</span>
+            <div className="flex flex-wrap items-baseline gap-1.5">
               <span
                 className={cn(
-                  'font-serif text-2xl sm:text-3xl font-semibold',
+                  'metric',
                   isSafe ? 'text-ok' : 'text-risk'
                 )}
               >
@@ -244,9 +244,9 @@ export function InteractiveDemo() {
 
           {/* Safe Skips Buffer */}
           <div className="p-3.5 sm:p-4">
-            <span className="eyebrow text-[10px] block mb-1">Safe Skips</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-serif text-2xl sm:text-3xl font-semibold text-text-primary">
+            <span className="app-meta text-[10px] block mb-1">Safe Skips</span>
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="metric text-text-primary">
                 {analytics.overall.safeSkips.lecture}
               </span>
               <span className="text-[11px] text-text-muted">lectures buffer</span>
@@ -255,11 +255,11 @@ export function InteractiveDemo() {
 
           {/* Subjects At Risk */}
           <div className="p-3.5 sm:p-4">
-            <span className="eyebrow text-[10px] block mb-1">At Risk Subjects</span>
-            <div className="flex items-baseline gap-1.5">
+            <span className="app-meta text-[10px] block mb-1">At Risk Subjects</span>
+            <div className="flex flex-wrap items-baseline gap-1.5">
               <span
                 className={cn(
-                  'font-serif text-2xl sm:text-3xl font-semibold',
+                  'metric',
                   atRiskCount > 0 ? 'text-risk' : 'text-ok'
                 )}
               >
@@ -273,9 +273,9 @@ export function InteractiveDemo() {
 
           {/* Demo History Actions */}
           <div className="p-3.5 sm:p-4">
-            <span className="eyebrow text-[10px] block mb-1">Logged Sessions</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-serif text-2xl sm:text-3xl font-semibold text-text-primary">
+            <span className="app-meta text-[10px] block mb-1">Logged Sessions</span>
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="metric text-text-primary">
                 {records.length}
               </span>
               <span className="text-[11px] text-text-muted">in session log</span>
@@ -285,15 +285,15 @@ export function InteractiveDemo() {
 
         {/* Action Toast Alert Banner */}
         {lastActionToast && (
-          <p role="status" className="bg-ok-bg border-b border-border-subtle px-4 py-2 text-xs text-text-primary font-medium">
+          <p role="status" className="app-toast">
             {lastActionToast}
           </p>
         )}
 
         {/* Feature Navigation Tabs */}
-        <div className="border-b border-border-subtle bg-panel/30 overflow-x-auto hide-scrollbar">
+        <div className="px-4 sm:px-5">
           <div
-            className="flex p-2 gap-1.5 min-w-max"
+            className="app-tab-strip"
             role="tablist"
             aria-label="Demo views"
             onKeyDown={handleTabKeys}
@@ -307,12 +307,6 @@ export function InteractiveDemo() {
                   type="button"
                   id={`demo-tab-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer border',
-                    isActive
-                      ? 'bg-card text-text-primary border-border-strong shadow-xs font-semibold'
-                      : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-card/60'
-                  )}
                   aria-selected={isActive}
                   aria-controls={`demo-view-${tab.id}`}
                   tabIndex={isActive ? 0 : -1}
@@ -321,7 +315,7 @@ export function InteractiveDemo() {
                   <Icon
                     className={cn(
                       'h-3.5 w-3.5',
-                      isActive ? 'text-forest-800 dark:text-accent' : 'text-text-muted'
+                      isActive ? 'text-accent' : 'text-text-muted'
                     )}
                   />
                   <span>{tab.label}</span>

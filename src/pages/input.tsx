@@ -79,6 +79,16 @@ export default function InputPage({
   const [justSaved, setJustSaved] = useState(false);
   const [showLogged, setShowLogged] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
+  useEffect(() => {
+    if (!showCalendar) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setShowCalendar(false);
+      document.getElementById('attendance-date-trigger')?.focus();
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [showCalendar]);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(date + 'T00:00:00'));
   const [note, setNote] = useState<Note | null>(null);
   const [showNoteModal, setShowNoteModal] = useState(false);
@@ -547,8 +557,7 @@ export default function InputPage({
   if (noSemester) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center max-w-md mx-auto py-12">
-        <span className="eyebrow mb-2">No Active Semester</span>
-        <h1 className="font-serif text-2xl font-normal text-text-primary mb-2">
+        <h1 className="font-heading text-2xl font-normal text-text-primary mb-2">
           Create a semester first
         </h1>
         <p className="text-sm text-text-secondary">
@@ -572,11 +581,11 @@ export default function InputPage({
         {/* Section Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-forest-700 dark:text-text-primary">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-accent dark:text-text-primary">
               {icon}
             </div>
             <div>
-              <h2 className="font-serif text-base font-normal text-text-primary">
+              <h2 className="font-heading text-base font-normal text-text-primary">
                 {type === 'lecture' ? 'Lectures' : 'Labs'}
               </h2>
               <p className="text-[11px] text-text-muted">
@@ -587,21 +596,21 @@ export default function InputPage({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => markSectionAttended(type)}
-              className="flex items-center gap-1 rounded-md border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok-bg transition-colors"
+              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok-bg transition-colors"
             >
               <CheckIcon className="h-3 w-3" />
               All
             </button>
             <button
               onClick={() => markSectionSkipped(type)}
-              className="flex items-center gap-1 rounded-md border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-risk hover:bg-risk-bg transition-colors"
+              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-risk hover:bg-risk-bg transition-colors"
             >
               <CloseIcon className="h-3 w-3" />
               All
             </button>
             <button
               onClick={() => resetSection(type)}
-              className="flex items-center gap-1 rounded-md border border-border-subtle bg-card px-2.5 py-1 text-[11px] font-medium text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
+              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-subtle bg-card px-2.5 py-1 text-[11px] font-medium text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
               title="Reset section"
             >
               <MinusIcon className="h-3 w-3" />
@@ -610,7 +619,7 @@ export default function InputPage({
         </div>
 
         {/* Entries Table/List */}
-        <div className="ledger-card overflow-hidden divide-y divide-border-subtle">
+        <div className="app-panel overflow-hidden divide-y divide-border-subtle">
           {sectionEntries.map((entry) => {
             const label = getEntryLabel(entry);
             const instancesOfKind = entries.filter(
@@ -635,13 +644,13 @@ export default function InputPage({
                     {entry.subjectName}
                   </p>
                   {label && (
-                    <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                    <span className="status-badge shrink-0">
                       {label}
                     </span>
                   )}
                   {sequenceNumber !== null && (
                     <span
-                      className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-panel text-forest-700 dark:text-text-primary border border-border-subtle"
+                      className="status-badge shrink-0 text-accent"
                       title={`Marked #${sequenceNumber} in sequence`}
                     >
                       #{sequenceNumber}
@@ -709,7 +718,7 @@ export default function InputPage({
       {/* Full screen click-away overlay for calendar */}
       {showCalendar && (
         <div
-          className="fixed inset-0 z-40"
+          className="fixed inset-0 z-[9]"
           onClick={() => setShowCalendar(false)}
         />
       )}
@@ -717,8 +726,7 @@ export default function InputPage({
       {/* Header */}
       {!hideHeader && (
         <div>
-          <span className="eyebrow">Workspace / Log Attendance</span>
-          <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+          <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
             Record daily sessions
           </h1>
           <p className="text-xs text-text-secondary mt-1">
@@ -728,7 +736,7 @@ export default function InputPage({
       )}
 
       {/* Date Navigator Card */}
-      <div className="ledger-card p-3 sm:p-4 flex items-center justify-between relative z-50">
+      <div className="app-panel p-3 sm:p-4 flex items-center justify-between relative z-10">
         <button
           onClick={() => setDate(format(subDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
@@ -739,6 +747,9 @@ export default function InputPage({
 
         <div className="relative flex-1 flex justify-center">
           <button
+            id="attendance-date-trigger"
+            aria-expanded={showCalendar}
+            aria-controls="attendance-date-picker"
             onClick={() => setShowCalendar(!showCalendar)}
             className="flex flex-col items-center cursor-pointer group px-4 py-1 rounded-lg hover:bg-panel transition-colors"
           >
@@ -746,8 +757,8 @@ export default function InputPage({
               {date === format(new Date(), 'yyyy-MM-dd') ? 'Today' : format(new Date(date + 'T00:00:00'), 'EEEE')}
             </span>
             <div className="flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
-              <span className="font-serif text-base font-medium text-text-primary group-hover:text-forest-800 dark:group-hover:text-accent transition-colors">
+              <CalendarIcon className="h-4 w-4 text-accent" />
+              <span className="font-heading text-base font-medium text-text-primary group-hover:text-accent dark:group-hover:text-accent transition-colors">
                 {format(new Date(date + 'T00:00:00'), 'MMMM d, yyyy')}
               </span>
             </div>
@@ -772,7 +783,7 @@ export default function InputPage({
 
           {/* Calendar Dropdown */}
           {showCalendar && (
-            <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 ledger-card p-4 w-[290px] shadow-xl animate-fade-in">
+            <div id="attendance-date-picker" className="app-popover absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50">
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-border-subtle">
                 <button
                   onClick={() => setCalendarMonth(subMonths(calendarMonth, 1))}
@@ -780,7 +791,7 @@ export default function InputPage({
                 >
                   <ChevronLeftIcon className="h-4 w-4" />
                 </button>
-                <span className="font-serif font-medium text-sm text-text-primary">
+                <span className="font-heading font-medium text-sm text-text-primary">
                   {format(calendarMonth, 'MMMM yyyy')}
                 </span>
                 <button
@@ -819,9 +830,9 @@ export default function InputPage({
                         "flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors",
                         !inMonth && "opacity-25",
                         future && "opacity-20 cursor-not-allowed",
-                        isSelected && "bg-forest-800 dark:bg-cta-bg text-text-on-dark font-semibold",
+                        isSelected && "bg-primary text-on-primary font-semibold",
                         !isSelected && !future && "hover:bg-panel text-text-primary",
-                        today && !isSelected && "ring-1 ring-forest-800/40 text-forest-800 dark:text-accent font-semibold",
+                        today && !isSelected && "ring-1 ring-accent/40 text-accent font-semibold",
                         hasLog && !isSelected && "bg-chip font-medium text-text-primary"
                       )}
                     >
@@ -863,7 +874,7 @@ export default function InputPage({
                   {note.endDate && note.endDate > note.date ? 'Holiday / Multi-day Event' : 'Day Note'}
                 </p>
                 {note.endDate && note.endDate > note.date && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-warn/20 text-warn">
+                  <span className="status-badge text-accent">
                     {format(new Date(note.date + 'T00:00:00'), 'MMM d')} – {format(new Date(note.endDate + 'T00:00:00'), 'MMM d')}
                   </span>
                 )}
@@ -902,25 +913,16 @@ export default function InputPage({
         <FlaskConicalIcon className="h-4 w-4" />
       )}
 
+      {justSaved && !isDemo && <p className="app-toast workspace-toast" role="status">Attendance saved.</p>}
+
       {/* Submit Button */}
       {entries.length > 0 && (
         <button
           onClick={handleSubmit}
           disabled={saving || orderedMarkedEntries.length === 0}
-          className={cn(
-            'w-full rounded-lg py-3.5 text-sm font-medium transition-all flex items-center justify-center gap-2',
-            justSaved
-              ? 'bg-ok-bg text-ok border border-ok'
-              : 'bg-cta-bg text-cta-text hover:opacity-95',
-            'disabled:opacity-40 disabled:cursor-not-allowed'
-          )}
+          className="app-button app-button-primary w-full"
         >
-          {justSaved ? (
-            <>
-              <CheckIcon className="h-4 w-4" />
-              Saved to Ledger
-            </>
-          ) : saving ? (
+          {saving ? (
             'Saving…'
           ) : (
             <>
@@ -933,11 +935,11 @@ export default function InputPage({
 
       {/* All Caught Up Card */}
       {entries.length === 0 && !loading && dayRecords.length > 0 && (
-        <div className="ledger-card p-8 text-center">
+        <div className="app-panel p-8 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ok-bg text-ok mx-auto mb-3">
             <CheckIcon className="h-6 w-6" />
           </div>
-          <p className="font-serif text-lg font-medium text-text-primary">All caught up</p>
+          <p className="font-heading text-lg font-medium text-text-primary">All caught up</p>
           <p className="text-xs text-text-muted mt-1">
             You've logged all available subjects for this date.
           </p>
@@ -946,7 +948,7 @@ export default function InputPage({
 
       {/* Already Logged Section */}
       {dayRecords.length > 0 && (
-        <div className="ledger-card overflow-hidden mt-6">
+        <div className="app-panel overflow-hidden mt-6">
           <button
             onClick={() => setShowLogged(!showLogged)}
             className="flex w-full items-center justify-between px-5 py-4 hover:bg-panel/50 transition-colors"
@@ -957,7 +959,7 @@ export default function InputPage({
               </div>
               <div className="text-left">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-serif text-base font-normal text-text-primary">Already Logged</h2>
+                  <h2 className="font-heading text-base font-normal text-text-primary">Already Logged</h2>
                   {isReordering && (
                     <span className="text-[10px] text-accent animate-pulse font-medium">
                       Saving sequence…
@@ -994,7 +996,7 @@ export default function InputPage({
                     className={cn(
                       'flex items-center gap-2.5 sm:gap-3 px-3 sm:px-5 py-3 transition-all select-none',
                       isBeingDragged && 'opacity-40 bg-chip scale-[0.99]',
-                      isOver && 'border-t-2 border-forest-800 dark:border-accent bg-panel/60',
+                      isOver && 'border-t-2 border-accent bg-panel/60',
                       record.status === 'attended' ? 'hover:bg-ok-bg/10' : 'hover:bg-risk-bg/10'
                     )}
                   >
@@ -1036,7 +1038,7 @@ export default function InputPage({
                           {getSubjectName(record.subjectId)}
                         </p>
                         {label && (
-                          <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                          <span className="status-badge shrink-0">
                             {label}
                           </span>
                         )}

@@ -65,8 +65,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
   if (!analytics) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center max-w-md mx-auto py-12">
-        <span className="eyebrow mb-2">No Active Semester</span>
-        <h1 className="font-serif text-2xl font-normal text-text-primary mb-2">
+        <h1 className="font-heading text-2xl font-normal text-text-primary mb-2">
           Safe Skips Unavailable
         </h1>
         <p className="text-sm text-text-secondary">
@@ -83,8 +82,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
       {/* Header */}
       {!hideHeader && (
         <div>
-          <span className="eyebrow">Workspace / Safe Skips</span>
-          <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+          <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
             Safe skips calculator
           </h1>
           <p className="text-xs text-text-secondary mt-1">
@@ -95,14 +93,13 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
 
       {/* Overall Safe Skips Card */}
       {analytics.overall.percentage >= threshold ? (
-        <div className="ledger-card p-6">
+        <div className="app-panel p-5">
           <div className="flex items-center gap-3 mb-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ok-bg text-ok">
               <ShieldCheckIcon className="h-5 w-5" />
             </div>
             <div>
-              <span className="eyebrow text-[10px]">Overall Bunk Buffer</span>
-              <h2 className="font-serif text-xl font-normal text-text-primary">
+              <h2 className="font-heading text-xl font-normal text-text-primary">
                 You have room to safely miss sessions
               </h2>
             </div>
@@ -110,7 +107,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
 
           <div className="rounded-lg border border-border-subtle bg-panel/40 p-4 text-xs text-text-secondary">
             Overall attendance is currently at{' '}
-            <span className="font-serif font-semibold text-text-primary text-sm">
+            <span className="font-heading font-semibold text-text-primary text-sm">
               {analytics.overall.percentage.toFixed(2)}%
             </span>
             . {semester.calculationMethod === 'total_sessions'
@@ -124,7 +121,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                 <BookOpenIcon className="h-4 w-4" />
                 <span className="font-semibold uppercase tracking-wider text-[10px]">If only skipping Lectures</span>
               </div>
-              <div className="font-serif text-3xl font-semibold text-text-primary">
+              <div className="metric text-text-primary">
                 {analytics.overall.safeSkips.lecture === 999 ? '∞' : analytics.overall.safeSkips.lecture}
                 <span className="text-xs font-normal text-text-secondary font-sans ml-1.5">safe to miss</span>
               </div>
@@ -135,7 +132,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                 <FlaskConicalIcon className="h-4 w-4" />
                 <span className="font-semibold uppercase tracking-wider text-[10px]">If only skipping Labs</span>
               </div>
-              <div className="font-serif text-3xl font-semibold text-text-primary">
+              <div className="metric text-text-primary">
                 {analytics.overall.safeSkips.lab === 999 ? '∞' : analytics.overall.safeSkips.lab}
                 <span className="text-xs font-normal text-text-secondary font-sans ml-1.5">safe to miss</span>
               </div>
@@ -145,7 +142,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
           {/* Valid Combinations */}
           {analytics.overall.safeSkips.combinations?.length > 0 && (
             <div className="mt-4 pt-4 border-t border-border-subtle">
-              <span className="eyebrow text-[10px] block mb-2 flex items-center gap-1.5">
+              <span className="app-meta text-[10px] block mb-2 flex items-center gap-1.5">
                 <TargetIcon className="h-3 w-3" />
                 Valid Split Combinations
               </span>
@@ -170,11 +167,11 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
           )}
         </div>
       ) : (
-        <div className="ledger-card p-6 text-center border-risk/40 bg-risk-bg/20">
+        <div className="app-panel p-5 text-center border-risk/40 bg-risk-bg/20">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-risk-bg text-risk mx-auto mb-3">
             <AlertTriangleIcon className="h-6 w-6" />
           </div>
-          <h2 className="font-serif text-xl font-normal text-text-primary mb-1">
+          <h2 className="font-heading text-xl font-normal text-text-primary mb-1">
             Overall is currently at {analytics.overall.percentage.toFixed(2)}%
           </h2>
           <p className="text-xs text-text-secondary">
@@ -186,8 +183,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
       {/* Per-subject Breakdown */}
       <div>
         <div className="mb-4">
-          <span className="eyebrow">Subject Buffers</span>
-          <h2 className="font-serif text-xl font-normal text-text-primary mt-1">
+          <h2 className="font-heading text-xl font-normal text-text-primary mt-1">
             Buffer per subject
           </h2>
         </div>
@@ -202,13 +198,13 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
               <div
                 key={s.subjectId}
                 className={cn(
-                  'ledger-card p-5 transition-colors',
+                  'app-panel p-5 transition-colors',
                   isAtRisk && 'border-risk/40'
                 )}
               >
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-serif text-base font-medium text-text-primary">
+                    <h3 className="font-heading text-base font-medium text-text-primary">
                       {s.subjectName}
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">
@@ -216,12 +212,12 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                     </p>
                   </div>
                   {isAtRisk ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-risk-bg text-risk">
+                    <span className="status-badge" data-tone="negative">
                       <AlertTriangleIcon className="h-3 w-3" />
                       At Risk
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-ok-bg text-ok">
+                    <span className="status-badge" data-tone="positive">
                       <ShieldCheckIcon className="h-3 w-3" />
                       Buffer Available
                     </span>
@@ -237,7 +233,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                         <span className="font-semibold uppercase tracking-wider text-[10px]">Lectures</span>
                       </div>
                       <div className={cn(
-                        'font-serif text-3xl font-semibold',
+                        'metric',
                         s.safeSkips.lecture > 3 ? 'text-ok' : s.safeSkips.lecture > 0 ? 'text-warn' : 'text-risk'
                       )}>
                         {s.safeSkips.lecture}
@@ -256,7 +252,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                         <span className="font-semibold uppercase tracking-wider text-[10px]">Labs</span>
                       </div>
                       <div className={cn(
-                        'font-serif text-3xl font-semibold',
+                        'metric',
                         s.safeSkips.lab > 3 ? 'text-ok' : s.safeSkips.lab > 0 ? 'text-warn' : 'text-risk'
                       )}>
                         {s.safeSkips.lab}
@@ -274,7 +270,7 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                       <span className="font-semibold uppercase tracking-wider text-[10px]">Combined</span>
                     </div>
                     <div className={cn(
-                      'font-serif text-3xl font-semibold',
+                      'metric',
                       s.safeSkips.combined > 3 ? 'text-ok' : s.safeSkips.combined > 0 ? 'text-warn' : 'text-risk'
                     )}>
                       {s.safeSkips.combined}

@@ -2,12 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { useSession, signIn, signUp, requestPasswordReset } from '@/lib/auth-client';
 import LoadingScreen from '@/components/loading-screen';
-import {
-  ShieldCheckIcon,
-  AnalyticsIcon,
-  HeartPulseIcon,
-  BookOpenIcon,
-} from '@/components/icons';
+import {  } from '@/components/icons';
 import { Logo } from '@/components/logo';
 
 export default function LoginPage() {
@@ -220,104 +215,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full lg:h-screen lg:grid lg:grid-cols-12 bg-page text-text-primary font-sans overflow-y-auto lg:overflow-hidden overscroll-contain">
-      {/* 60% Left Side - Editorial Brand & Features (Hidden on mobile) */}
-      <div className="relative hidden lg:flex col-span-7 flex-col justify-between p-12 lg:p-16 border-r border-border-subtle bg-panel/30">
-        <div>
-          {/* Brand Mark */}
-          <Link to="/" className="inline-flex items-center gap-3.5 mb-12 group transition-opacity hover:opacity-90">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-panel border border-border-subtle text-accent p-2 shadow-xs group-hover:border-forest-600/40 transition-colors">
-              <Logo className="h-full w-full object-contain" />
-            </div>
-            <div>
-              <div className="text-xl font-semibold tracking-tight text-text-primary">
-                Atten<span className="text-text-primary dark:text-white">-</span>Dance
-              </div>
-              <p className="text-sm text-text-muted mt-1 leading-relaxed">Because colleges make you dance for attendance.</p>
-            </div>
-          </Link>
-
-          <span className="eyebrow block mb-3">Attendance Tracker</span>
-          <h1 className="font-serif text-4xl lg:text-5xl font-normal tracking-tight text-text-primary max-w-xl leading-tight mb-4">
-            Stop guessing. Start strategizing your attendance.
-          </h1>
-          <p className="text-sm text-text-secondary max-w-lg leading-relaxed mb-10">
-            Because colleges make you dance for attendance. Take control of your schedule with mathematical clarity. Know exactly when you can safely sleep in, and when you must show up.
-          </p>
-
-          {/* Features Grid */}
-          <div className="grid grid-cols-2 gap-4 max-w-xl">
-            <div className="ledger-card p-4">
-              <div className="h-9 w-9 rounded-lg bg-ok-bg text-ok flex items-center justify-center mb-2.5">
-                <ShieldCheckIcon className="h-4.5 w-4.5" />
-              </div>
-              <h3 className="font-serif text-sm font-semibold text-text-primary mb-1">Safe Skips</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Calculates the exact number of lectures and labs you can miss right now before dropping below target.
-              </p>
-            </div>
-
-            <div className="ledger-card p-4">
-              <div className="h-9 w-9 rounded-lg bg-risk-bg text-risk flex items-center justify-center mb-2.5">
-                <HeartPulseIcon className="h-4.5 w-4.5" />
-              </div>
-              <h3 className="font-serif text-sm font-semibold text-text-primary mb-1">Recovery Planner</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Generates consecutive attendance quotas and balanced combinations to restore good standing.
-              </p>
-            </div>
-
-            <div className="ledger-card p-4">
-              <div className="h-9 w-9 rounded-lg bg-chip text-text-primary flex items-center justify-center mb-2.5">
-                <AnalyticsIcon className="h-4.5 w-4.5" />
-              </div>
-              <h3 className="font-serif text-sm font-semibold text-text-primary mb-1">Deep Analytics</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Inspect subject-by-subject performance, 50/50 split comparisons, and threshold margins.
-              </p>
-            </div>
-
-            <div className="ledger-card p-4">
-              <div className="h-9 w-9 rounded-lg bg-panel text-forest-700 dark:text-text-primary flex items-center justify-center mb-2.5 border border-border-subtle">
-                <BookOpenIcon className="h-4.5 w-4.5" />
-              </div>
-              <h3 className="font-serif text-sm font-semibold text-text-primary mb-1">Verification Logs</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Daily chronologically sorted session records with multi-instance support and holiday notes.
-              </p>
-            </div>
-          </div>
+    <main className="auth-layout app-ui">
+      <aside className="auth-intro">
+        <Link to="/" className="workspace-brand"><Logo />Atten-Dance</Link>
+        <div className="auth-editorial">
+          <p className="auth-display">Make every class count.</p>
+          <p>Track lectures and labs, check your safe skips, and plan how to reach your attendance target.</p>
         </div>
-
-        <div className="text-[11px] text-text-muted">
-          Atten-Dance • Local-first privacy architecture
-        </div>
-      </div>
-
-      {/* 40% Right Side - Authentication Form */}
-      <div className="col-span-12 lg:col-span-5 flex flex-col justify-center p-6 sm:p-10 lg:p-12 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] min-h-[100dvh] lg:h-screen bg-card">
-        <div className="w-full max-w-sm mx-auto">
-          {/* Mobile Brand Mark */}
-          <Link to="/" className="flex lg:hidden items-center gap-2.5 mb-8 group transition-opacity hover:opacity-90">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-panel border border-border-subtle text-accent p-1.5 shadow-xs group-hover:border-forest-600/40 transition-colors">
-              <Logo className="h-full w-full object-contain" />
-            </div>
-            <span className="font-semibold text-base text-text-primary tracking-tight">
-              Atten<span className="text-text-primary dark:text-white">-</span>Dance
-            </span>
-          </Link>
+      </aside>
+      <section className="auth-panel" aria-label="Account access">
+        <div className="auth-form">
+          <Link to="/" className="workspace-brand auth-mobile-brand"><Logo />Atten-Dance</Link>
 
           {showLinkPrompt ? (
             /* Collision Modal / Card: Account created via Google OAuth, prompt to set password */
             <div>
               <div className="mb-6">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-100 dark:bg-forest-950/60 border border-forest-300 dark:border-forest-800 text-forest-800 dark:text-forest-200 text-[10px] font-semibold uppercase tracking-wider mb-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-forest-600 dark:bg-forest-400" />
+                <div className="status-badge mb-3">
+                  <span className="status-badge mb-3" />
                   Account Found
                 </div>
-                <h2 className="font-serif text-2xl font-normal text-text-primary">
+                <h1>
                   Link Email Login
-                </h2>
+                </h1>
                 <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
                   An account with <strong className="text-text-primary">{email}</strong> was created using <strong className="text-text-primary">Google Sign-In</strong>.
                 </p>
@@ -328,28 +248,32 @@ export default function LoginPage() {
 
               <form onSubmit={handleLinkPassword} className="space-y-3.5 mb-6">
                 <div>
-                  <label className="eyebrow text-[10px] block mb-1">Create Password</label>
+                  <label htmlFor="link-password" className="field-label">Create Password</label>
                   <input
+                    id="link-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="At least 8 characters"
                     required
                     minLength={8}
                     value={linkPassword}
                     onChange={(e) => setLinkPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
-                  <label className="eyebrow text-[10px] block mb-1">Confirm Password</label>
+                  <label htmlFor="link-confirm-password" className="field-label">Confirm Password</label>
                   <input
+                    id="link-confirm-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="Re-enter your password"
                     required
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
@@ -360,7 +284,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={linkLoading}
-                  className="w-full rounded-md bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2.5 text-xs font-medium hover:opacity-95 transition-opacity disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full app-button app-button-primary disabled:opacity-50 mt-2 cursor-pointer"
                 >
                   {linkLoading ? 'Linking Password…' : 'Set Password & Link Account'}
                 </button>
@@ -369,14 +293,14 @@ export default function LoginPage() {
               {/* Divider */}
               <div className="mb-4 flex items-center gap-3 text-border-subtle">
                 <div className="h-px flex-1 bg-border-subtle" />
-                <span className="eyebrow text-[10px]">Or</span>
+                <span className="app-meta text-[10px]">Or</span>
                 <div className="h-px flex-1 bg-border-subtle" />
               </div>
 
               <button
                 type="button"
                 onClick={() => signIn.social({ provider: 'google', callbackURL: '/dashboard' })}
-                className="flex w-full items-center justify-center gap-2.5 rounded-md border border-border-strong bg-card px-4 py-2.5 text-xs font-medium text-text-primary hover:bg-panel transition-colors cursor-pointer mb-3"
+                className="flex w-full items-center justify-center gap-2.5 app-button cursor-pointer mb-3"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -405,10 +329,9 @@ export default function LoginPage() {
             /* Forgot Password Form */
             <div>
               <div className="mb-6">
-                <span className="eyebrow block mb-1">Account Recovery</span>
-                <h2 className="font-serif text-2xl font-normal text-text-primary">
+                <h1>
                   Reset password
-                </h2>
+                </h1>
                 <p className="text-xs text-text-secondary mt-1 leading-relaxed">
                   Enter your email address and we&apos;ll send you a link to reset your password.
                 </p>
@@ -433,7 +356,7 @@ export default function LoginPage() {
                       setForgotSuccess(false);
                       setForgotError('');
                     }}
-                    className="w-full rounded-md bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2.5 text-xs font-medium hover:opacity-95 transition-opacity cursor-pointer"
+                    className="w-full app-button app-button-primary cursor-pointer"
                   >
                     Return to Sign In
                   </button>
@@ -452,8 +375,10 @@ export default function LoginPage() {
               ) : (
                 <form onSubmit={handleForgotPassword} className="space-y-3.5 mb-6">
                   <div>
-                    <label className="eyebrow text-[10px] block mb-1">Email Address</label>
+                    <label htmlFor="reset-email" className="field-label">Email Address</label>
                     <input
+                      id="reset-email"
+                      autoComplete="email"
                       type="email"
                       placeholder="you@example.com"
                       required
@@ -462,7 +387,7 @@ export default function LoginPage() {
                         setForgotEmail(e.target.value);
                         setEmail(e.target.value);
                       }}
-                      className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                      className="w-full"
                     />
                   </div>
 
@@ -473,7 +398,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={forgotLoading}
-                    className="w-full rounded-md bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2.5 text-xs font-medium hover:opacity-95 transition-opacity disabled:opacity-50 mt-2 cursor-pointer"
+                    className="w-full app-button app-button-primary disabled:opacity-50 mt-2 cursor-pointer"
                   >
                     {forgotLoading ? 'Sending Reset Link…' : 'Send Reset Link'}
                   </button>
@@ -498,10 +423,9 @@ export default function LoginPage() {
             /* Normal Sign-In / Sign-Up Form */
             <div>
               <div className="mb-6">
-                <span className="eyebrow block mb-1">Access Account</span>
-                <h2 className="font-serif text-2xl font-normal text-text-primary">
+                <h1>
                   {isSignUp ? 'Create an account' : 'Welcome back'}
-                </h2>
+                </h1>
                 <p className="text-xs text-text-secondary mt-1">
                   {isSignUp
                     ? 'Register to sync your attendance across all your devices.'
@@ -513,33 +437,37 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-3.5 mb-6">
                 {isSignUp && (
                   <div>
-                    <label className="eyebrow text-[10px] block mb-1">Full Name</label>
+                    <label htmlFor="account-name" className="field-label">Full Name</label>
                     <input
+                      id="account-name"
+                      autoComplete="name"
                       type="text"
                       placeholder="e.g. Alex Rivera"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                      className="w-full"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="eyebrow text-[10px] block mb-1">Email Address</label>
+                  <label htmlFor="account-email" className="field-label">Email Address</label>
                   <input
+                    id="account-email"
+                    autoComplete="email"
                     type="email"
                     placeholder="you@example.com"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="eyebrow text-[10px]">Password</label>
+                    <label htmlFor="account-password" className="field-label">Password</label>
                     {!isSignUp && (
                       <button
                         type="button"
@@ -555,12 +483,14 @@ export default function LoginPage() {
                     )}
                   </div>
                   <input
+                    id="account-password"
+                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
                     type="password"
                     placeholder="••••••••"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-forest-800 dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
@@ -571,7 +501,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isLoading || sessionPending}
-                  className="w-full rounded-md bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2.5 text-xs font-medium hover:opacity-95 transition-opacity disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full app-button app-button-primary disabled:opacity-50 mt-2 cursor-pointer"
                 >
                   {isLoading ? 'Processing…' : (isSignUp ? 'Create an account' : 'Sign In')}
                 </button>
@@ -590,7 +520,7 @@ export default function LoginPage() {
               {/* Divider */}
               <div className="mb-6 flex items-center gap-3 text-border-subtle">
                 <div className="h-px flex-1 bg-border-subtle" />
-                <span className="eyebrow text-[10px]">Or</span>
+                <span className="app-meta text-[10px]">Or</span>
                 <div className="h-px flex-1 bg-border-subtle" />
               </div>
 
@@ -600,7 +530,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => signIn.social({ provider: 'google', callbackURL: '/dashboard' })}
                 disabled={sessionPending}
-                className="flex w-full items-center justify-center gap-2.5 rounded-md border border-border-strong bg-card px-4 py-2.5 text-xs font-medium text-text-primary hover:bg-panel transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2.5 app-button disabled:opacity-50 cursor-pointer"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -613,7 +543,7 @@ export default function LoginPage() {
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

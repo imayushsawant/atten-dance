@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { AppDialog } from '@/components/app-dialog';
 import { Link, useNavigate } from 'react-router';
 import {
   PenLineIcon,
@@ -24,27 +24,22 @@ import {
 import { api } from '@/lib/api';
 import type { Analytics } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/lib/theme-provider';
 import { Logo } from '@/components/logo';
 import { GitHubLink } from '@/components/github-link';
 
-function getChartStyles(resolved: 'dark' | 'light') {
-  const isDark = resolved === 'dark';
-  return {
-    tick: isDark ? '#7F8C80' : '#8A8F85',
-    grid: isDark ? '#233229' : '#E6E1D5',
-    tooltipBg: isDark ? '#16211B' : '#FBF9F5',
-    tooltipBorder: isDark ? '#33463B' : '#D9D3C4',
-    tooltipColor: isDark ? '#F1EDE0' : '#1F3329',
-    ok: isDark ? '#9DB38A' : '#7A8B6A',
-    warn: isDark ? '#E3B766' : '#D4A04A',
-    risk: isDark ? '#E27D67' : '#C65F4A',
-  };
-}
+const chartStyles = {
+  tick: 'var(--muted-ink)',
+  grid: 'var(--line)',
+  tooltipBg: 'var(--surface)',
+  tooltipBorder: 'var(--line)',
+  tooltipColor: 'var(--ink)',
+  ok: 'var(--positive-ink)',
+  warn: 'var(--accent)',
+  risk: 'var(--negative-ink)',
+};
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { resolved } = useTheme();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [noSemester, setNoSemester] = useState(false);
@@ -73,6 +68,12 @@ export default function Dashboard() {
   useEffect(() => {
     loadData();
   }, []);
+
+  function closeImport() {
+    setImportModalOpen(false);
+    setImportCode('');
+    setImportError('');
+  }
 
   async function handleImport(e: React.FormEvent) {
     e.preventDefault();
@@ -116,8 +117,7 @@ export default function Dashboard() {
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-panel border border-border-subtle mb-6 text-accent p-3 shadow-xs">
             <Logo className="h-full w-full object-contain" />
           </div>
-          <span className="eyebrow mb-2">Welcome to Atten-Dance</span>
-          <h1 className="font-serif text-3xl font-normal text-text-primary mb-3">
+          <h1 className="font-heading text-3xl font-normal text-text-primary mb-3">
             Your Attendance Tracker
           </h1>
           <p className="text-sm text-text-secondary mb-8 leading-relaxed">
@@ -125,7 +125,7 @@ export default function Dashboard() {
           </p>
           <Link
             to="/semesters/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-forest-800 dark:bg-cta-bg px-6 py-3 text-sm font-medium text-text-on-dark transition-opacity hover:opacity-95"
+            className="app-button app-button-primary"
           >
             <GraduationCapIcon className="h-4 w-4" />
             Create Your First Semester
@@ -142,56 +142,31 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {importModalOpen && createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-            <div className="ledger-card w-full max-w-sm p-6">
-              <div className="text-center mb-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-panel mx-auto mb-3 text-forest-800 dark:text-accent">
-                  <DownloadIcon className="h-6 w-6" />
-                </div>
-                <span className="eyebrow">Import</span>
-                <h2 className="font-serif text-xl font-normal text-text-primary mt-1 mb-2">Import Semester</h2>
-                <p className="text-xs text-text-secondary">
-                  Enter the 6-character share code provided by a classmate.
-                </p>
+        {importModalOpen && (
+          <AppDialog title="Import semester" onClose={closeImport}>
+            <p className="text-text-secondary mb-4">Enter a 6-character share code from a classmate to copy their subject setup.</p>
+            <form onSubmit={handleImport}>
+              <label className="field-label" htmlFor="semester-import-code">Share code</label>
+              <input
+                id="semester-import-code"
+                type="text"
+                autoComplete="off"
+                placeholder="CODE"
+                value={importCode}
+                onChange={(event) => setImportCode(event.target.value.toUpperCase())}
+                className="w-full font-mono tracking-widest"
+                maxLength={6}
+                required
+              />
+              {importError && <p className="mt-2 text-risk" role="alert">{importError}</p>}
+              <div className="app-dialog-footer">
+                <button type="button" onClick={closeImport} className="app-button">Cancel</button>
+                <button type="submit" disabled={importing || !importCode.trim()} className="app-button app-button-primary">
+                  {importing ? 'Importing…' : 'Import'}
+                </button>
               </div>
-              <form onSubmit={handleImport}>
-                <input
-                  type="text"
-                  placeholder="CODE"
-                  value={importCode}
-                  onChange={(e) => setImportCode(e.target.value.toUpperCase())}
-                  className="w-full rounded-lg border border-border-strong bg-card px-4 py-3 text-center text-lg font-mono tracking-widest uppercase text-text-primary outline-none focus:border-forest-800 dark:focus:border-accent mb-2"
-                  maxLength={6}
-                  required
-                />
-                {importError && (
-                  <p className="text-xs text-risk text-center mb-3">{importError}</p>
-                )}
-                <div className="flex gap-2.5 mt-5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImportModalOpen(false);
-                      setImportCode('');
-                      setImportError('');
-                    }}
-                    className="flex-1 rounded-lg border border-border-strong py-2.5 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={importing || !importCode.trim()}
-                    className="flex-1 rounded-lg bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2.5 text-xs font-medium hover:opacity-95 transition-opacity disabled:opacity-50"
-                  >
-                    {importing ? 'Importing...' : 'Import'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
+            </form>
+          </AppDialog>
         )}
       </>
     );
@@ -214,14 +189,8 @@ export default function Dashboard() {
   const labAttended = stats.reduce((a, s) => a + s.lab.attended, 0);
 
   // Status color for overall
-  const overallStatus =
-    overall.percentage >= threshold
-      ? 'ok'
-      : overall.percentage >= threshold - 5
-        ? 'warn'
-        : 'risk';
 
-  const cs = getChartStyles(resolved);
+  const cs = chartStyles;
 
   const chartData = stats.map((s) => ({
     name: s.subjectName.length > 14 ? s.subjectName.substring(0, 14) + '…' : s.subjectName,
@@ -232,11 +201,11 @@ export default function Dashboard() {
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ──────────────── Page Header ──────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border-subtle pb-6">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-text-primary">
+          <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-text-primary">
             Know where you stand.
           </h1>
           <p className="mt-2 text-xs text-text-secondary">
@@ -249,127 +218,41 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ──────────────── Row 1: KPI Strip ──────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Card 1: Overall Attendance with Ring Chart (5 cols on desktop) */}
-        <div className="ledger-card p-6 lg:col-span-5 flex flex-col justify-between">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="eyebrow">Overall Attendance</span>
-              <div className="flex items-baseline gap-1 mt-2">
-                <span className="font-serif text-4xl sm:text-5xl font-semibold text-text-primary tracking-tight">
-                  {overall.percentage.toFixed(1)}
-                </span>
-                <span className="font-serif text-2xl font-semibold text-text-primary">%</span>
-              </div>
-            </div>
-
-            {/* Circular Ring Chart */}
-            <div className="shrink-0">
-              <RingChart
-                percentage={overall.percentage}
-                threshold={threshold}
-                status={overallStatus}
-              />
-            </div>
+      <section className="app-panel metric-strip dashboard-metrics" aria-label="Semester at a glance">
+        <div className="dashboard-metric">
+          <p className="app-meta">Overall attendance</p>
+          <p className="metric">{overall.percentage.toFixed(1)}%</p>
+          <div className="dashboard-progress" aria-hidden="true">
+            <span style={{ width: Math.min(overall.percentage, 100) + '%' }} />
+            <i style={{ left: threshold + '%' }} />
           </div>
-
-          {/* Sub-metrics breakdown */}
-          <div className="mt-6 pt-4 border-t border-border-subtle flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <span className="eyebrow text-[10px]">Lectures</span>
-              <span className="font-semibold text-text-primary">
-                {lAttended} / {lTotal}
-              </span>
-            </div>
-            <div className="h-3 w-px bg-border-subtle" />
-            <div className="flex items-center gap-2">
-              <span className="eyebrow text-[10px]">Labs</span>
-              <span className="font-semibold text-text-primary">
-                {labAttended} / {labTotal}
-              </span>
-            </div>
-          </div>
+          <p className="app-meta">{threshold}% target · {lAttended}/{lTotal} lectures · {labAttended}/{labTotal} labs</p>
         </div>
-
-        {/* 3 Secondary Cards (7 cols on desktop, 3 equal columns) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Card 2: Safe Skips */}
-          <Link
-            to="/safe-skips"
-            className="ledger-card p-6 flex flex-col justify-between hover:border-border-strong transition-colors group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="eyebrow">Safe Skips</span>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-ok-bg text-ok">
-                  <ShieldCheckIcon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="font-serif text-4xl sm:text-5xl font-semibold text-text-primary tracking-tight">
-                {totalSafeSkips === Infinity ? '∞' : totalSafeSkips}
-              </div>
-            </div>
-            <p className="text-xs text-text-secondary mt-4 group-hover:text-text-primary transition-colors flex items-center justify-between">
-              <span>Sessions you can miss</span>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-text-muted" />
-            </p>
-          </Link>
-
-          {/* Card 3: At Risk */}
-          <Link
-            to="/recovery"
-            className="ledger-card p-6 flex flex-col justify-between hover:border-border-strong transition-colors group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="eyebrow">At Risk</span>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-risk-bg text-risk">
-                  <AlertTriangleIcon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className={cn(
-                'font-serif text-4xl sm:text-5xl font-semibold tracking-tight',
-                subjectsBelow > 0 ? 'text-risk' : 'text-ok'
-              )}>
-                {subjectsBelow}
-              </div>
-            </div>
-            <p className="text-xs text-text-secondary mt-4 group-hover:text-text-primary transition-colors flex items-center justify-between">
-              <span>{subjectsBelow > 0 ? 'Below target threshold' : 'All subjects safe'}</span>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-text-muted" />
-            </p>
-          </Link>
-
-          {/* Card 4: Total Subjects */}
-          <div className="ledger-card p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="eyebrow">Subjects</span>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-chip text-text-secondary">
-                  <BookOpenIcon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="font-serif text-4xl sm:text-5xl font-semibold text-text-primary tracking-tight">
-                {stats.length}
-              </div>
-            </div>
-            <p className="text-xs text-text-secondary mt-4">
-              Registered this semester
-            </p>
-          </div>
-        </div>
-      </div>
+        <Link className="dashboard-metric" to="/safe-skips">
+          <p className="app-meta">Safe skips <ShieldCheckIcon aria-hidden="true" /></p>
+          <p className="metric">{totalSafeSkips === Infinity ? '∞' : totalSafeSkips}</p>
+          <p className="app-meta">Sessions you can miss <ChevronRightIcon aria-hidden="true" /></p>
+        </Link>
+        <Link className="dashboard-metric" to="/recovery">
+          <p className="app-meta">Subjects at risk <AlertTriangleIcon aria-hidden="true" /></p>
+          <p className={cn('metric', subjectsBelow > 0 && 'text-risk')}>{subjectsBelow}</p>
+          <p className="app-meta">{subjectsBelow > 0 ? 'Below target threshold' : 'All subjects on track'} <ChevronRightIcon aria-hidden="true" /></p>
+        </Link>
+        <Link className="dashboard-metric" to="/semesters">
+          <p className="app-meta">Subjects <BookOpenIcon aria-hidden="true" /></p>
+          <p className="metric">{stats.length}</p>
+          <p className="app-meta">Registered this semester <ChevronRightIcon aria-hidden="true" /></p>
+        </Link>
+      </section>
 
       {/* ──────────────── Row 2: Chart & Next Move ──────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="panel-pair dashboard-panels items-stretch">
         {/* Subject Performance: Vertical Bar Chart (8 cols on desktop) */}
-        <div className="ledger-card p-6 lg:col-span-8 flex flex-col justify-between">
+        <div className="app-panel p-5 flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
-                <span className="eyebrow">Subject Performance</span>
-                <h2 className="font-serif text-xl sm:text-2xl font-normal text-text-primary mt-1">
+                <h2 className="font-heading text-xl sm:text-2xl font-normal text-text-primary mt-1">
                   Attendance by subject
                 </h2>
               </div>
@@ -410,7 +293,7 @@ export default function Dashboard() {
                       tickFormatter={(v) => `${v}%`}
                     />
                     <Tooltip
-                      cursor={{ fill: resolved === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(31,51,41,0.04)' }}
+                      cursor={{ fill: 'var(--hover)' }}
                       contentStyle={{
                         backgroundColor: cs.tooltipBg,
                         border: `1px solid ${cs.tooltipBorder}`,
@@ -473,10 +356,9 @@ export default function Dashboard() {
         </div>
 
         {/* "Next Move" Panel (4 cols on desktop) */}
-        <div className="ledger-panel p-6 lg:col-span-4 flex flex-col justify-between">
+        <div className="inset-panel p-5 flex flex-col justify-between">
           <div>
-            <span className="eyebrow">Next Move</span>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-text-primary mt-1 mb-4">
+            <h2 className="font-heading text-xl sm:text-2xl font-normal text-text-primary mt-1 mb-4">
               Recommended actions
             </h2>
 
@@ -484,16 +366,16 @@ export default function Dashboard() {
               {/* 1. Primary CTA: Log Attendance */}
               <Link
                 to="/input"
-                className="flex items-center gap-3.5 p-3.5 rounded-lg bg-cta-bg text-cta-text hover:opacity-95 transition-all group"
+                className="flex items-center gap-3.5 p-3.5 rounded-lg bg-primary text-on-primary hover:opacity-95 transition-all group"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-cta-tile text-cta-text">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-on-primary">
                   <PenLineIcon className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold truncate">Log Attendance</div>
-                  <div className="text-xs text-sidebar-text-muted truncate">Record today's sessions</div>
+                  <div className="text-xs text-on-primary/85 truncate">Record today's sessions</div>
                 </div>
-                <ChevronRightIcon className="h-4 w-4 text-cta-text/70 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRightIcon className="h-4 w-4 text-on-primary/70 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               {/* 2. Secondary CTA: Safe Skips */}
@@ -542,11 +424,10 @@ export default function Dashboard() {
       </div>
 
       {/* ──────────────── Row 3: Subject Breakdown Table ──────────────── */}
-      <div className="ledger-card p-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="app-panel dashboard-table-panel">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <span className="eyebrow">Subject Breakdown</span>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-text-primary mt-1">
+            <h2 className="font-heading text-xl sm:text-2xl font-normal text-text-primary mt-1">
               Detailed metrics
             </h2>
           </div>
@@ -560,10 +441,10 @@ export default function Dashboard() {
         </div>
 
         {/* Responsive Table Container */}
-        <div className="overflow-x-auto -mx-6 px-6">
-          <table className="w-full text-left text-sm border-collapse min-w-[600px]">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Subject attendance table">
+          <table className="app-table">
             <thead>
-              <tr className="border-b border-border-subtle text-[11px] font-semibold tracking-[0.18em] text-text-muted uppercase">
+              <tr>
                 <th className="py-3 pr-4 font-semibold">Subject</th>
                 <th className="py-3 px-4 font-semibold text-right">Dashboard %</th>
                 <th className="py-3 px-4 font-semibold text-right">Lectures</th>
@@ -635,12 +516,7 @@ export default function Dashboard() {
 
                     {/* Status badge */}
                     <td className="py-3.5 pl-4 text-right">
-                      <span className={cn(
-                        'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase',
-                        isBelow ? 'bg-risk-bg text-risk' : 'bg-ok-bg text-ok'
-                      )}>
-                        {isBelow ? 'At Risk' : 'On Track'}
-                      </span>
+                      <span className="status-badge" data-tone={isBelow ? 'negative' : 'positive'}>{isBelow ? 'At Risk' : 'On Track'}</span>
                     </td>
                   </tr>
                 );
@@ -654,57 +530,3 @@ export default function Dashboard() {
 }
 
 // ──────────────── Pure SVG Ring Chart Component ────────────────
-function RingChart({
-  percentage,
-  threshold,
-  status,
-}: {
-  percentage: number;
-  threshold: number;
-  status: 'ok' | 'warn' | 'risk';
-}) {
-  const size = 106;
-  const strokeWidth = 11;
-  const radius = (size - strokeWidth) / 2; // ~47.5
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (Math.min(Math.max(percentage, 0), 100) / 100) * circumference;
-
-  const colorClass =
-    status === 'ok' ? 'stroke-ok' : status === 'warn' ? 'stroke-warn' : 'stroke-risk';
-
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="transform -rotate-90">
-        {/* Track circle */}
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          className="stroke-track fill-none"
-          strokeWidth={strokeWidth}
-        />
-        {/* Progress circle */}
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          className={cn('fill-none transition-all duration-700 ease-out', colorClass)}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
-          strokeLinecap="round"
-        />
-      </svg>
-
-      {/* Center content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-serif text-lg font-semibold text-text-primary leading-tight">
-          {percentage.toFixed(0)}%
-        </span>
-        <span className="text-[9px] font-semibold tracking-[0.14em] text-text-muted uppercase mt-0.5">
-          Position
-        </span>
-      </div>
-    </div>
-  );
-}

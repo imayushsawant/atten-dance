@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowDownIcon,
@@ -23,7 +23,7 @@ import './landing/landing.css';
 const InteractiveDemo = lazy(() => import('./landing/interactive-demo').then(({ InteractiveDemo }) => ({ default: InteractiveDemo })));
 
 function DemoPlaceholder() {
-  return <p className="ledger-card p-8 text-text-secondary">The interactive demo needs JavaScript.</p>;
+  return <p className="app-panel p-8 text-text-secondary">The interactive demo needs JavaScript.</p>;
 }
 
 const REPOSITORY_URL = 'https://github.com/imayushsawant/atten-dance';
@@ -78,12 +78,19 @@ const STEPS = [
 export default function LandingPage() {
   const { resolved, setTheme } = useTheme();
   const isDark = resolved === 'dark';
+  const [docked, setDocked] = useState(false);
+  useEffect(() => {
+    const update = () => setDocked(window.scrollY >= 48);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const ThemeIcon = isDark ? SunIcon : MoonIcon;
   const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
   return (
     <div className="attendance-landing" id="top">
-      <header className="landing-header">
+      <header className="landing-header" data-docked={docked}>
         <div className="landing-wrap landing-header-inner">
           <a href="#top" className="landing-brand">
             <Logo className="landing-brand-icon" />
@@ -113,7 +120,6 @@ export default function LandingPage() {
       <main>
         <section className="landing-wrap landing-hero" aria-labelledby="landing-title">
           <div className="landing-hero-copy">
-            <p className="landing-kicker">Attendance planner for college</p>
             <h1 id="landing-title">Know when you <em>can skip class.</em></h1>
             <p className="landing-intro">
               Track your lectures and labs, see how many you can safely miss, and know what it takes to get back on track.
@@ -133,10 +139,7 @@ export default function LandingPage() {
         <section className="landing-demo" id="demo" aria-labelledby="demo-title">
           <div className="landing-wrap">
             <div className="landing-section-heading landing-demo-heading">
-              <div>
-                <p className="landing-kicker">Interactive demo</p>
-                <h2 id="demo-title">Try a sample semester.</h2>
-              </div>
+              <h2 id="demo-title">Try a sample semester.</h2>
               <p>Log a class, explore safe skips, or see what happens if you miss next week. No account needed.</p>
             </div>
             {typeof window === 'undefined' ? <DemoPlaceholder /> : (
@@ -198,7 +201,7 @@ export default function LandingPage() {
         <section className="landing-wrap landing-cta-wrap" aria-labelledby="cta-title">
           <div className="landing-cta">
             <h2 id="cta-title">Start with your semester.</h2>
-            <Link to="/login?mode=signup" className="landing-button">
+            <Link to="/login?mode=signup" className="landing-button landing-button-primary">
               Create free account <ChevronRightIcon aria-hidden="true" />
             </Link>
           </div>

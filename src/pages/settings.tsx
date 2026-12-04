@@ -87,8 +87,7 @@ export default function SettingsPage() {
     <div className="space-y-8 max-w-2xl mx-auto">
       {/* Header */}
       <div>
-        <span className="eyebrow">Workspace / Settings</span>
-        <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+        <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
           Tracker configuration
         </h1>
         <p className="text-xs text-text-secondary mt-1">
@@ -97,9 +96,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Appearance */}
-      <div className="ledger-card p-6">
-        <span className="eyebrow block mb-1">Appearance</span>
-        <h2 className="font-serif text-xl font-normal text-text-primary mb-1">
+      <div className="app-panel p-5">
+        <h2 className="font-heading text-xl font-normal text-text-primary mb-1">
           Color theme
         </h2>
         <p className="text-xs text-text-secondary mb-4">
@@ -114,7 +112,7 @@ export default function SettingsPage() {
               className={cn(
                 'flex flex-col items-center text-center p-4 rounded-lg border transition-colors',
                 theme === opt.value
-                  ? 'bg-forest-800 dark:bg-cta-bg text-text-on-dark border-transparent font-medium shadow-xs'
+                  ? 'bg-primary text-on-primary border-transparent font-medium shadow-xs'
                   : 'bg-card text-text-secondary border-border-subtle hover:bg-panel hover:text-text-primary'
               )}
             >
@@ -127,9 +125,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Threshold Information */}
-      <div className="ledger-card p-6">
-        <span className="eyebrow block mb-1">Semester Policies</span>
-        <h2 className="font-serif text-xl font-normal text-text-primary mb-1">
+      <div className="app-panel p-5">
+        <h2 className="font-heading text-xl font-normal text-text-primary mb-1">
           Target threshold: {threshold}%
         </h2>
         <p className="text-xs text-text-secondary leading-relaxed">
@@ -139,9 +136,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Data Management */}
-      <div className="ledger-card p-6">
-        <span className="eyebrow block mb-1">Ledger Backup</span>
-        <h2 className="font-serif text-xl font-normal text-text-primary mb-1">
+      <div className="app-panel p-5">
+        <h2 className="font-heading text-xl font-normal text-text-primary mb-1">
           Data management
         </h2>
         <p className="text-xs text-text-secondary mb-4">
@@ -163,13 +159,13 @@ export default function SettingsPage() {
       </div>
 
       {/* Colophon / About */}
-      <div className="ledger-panel p-6">
-        <span className="eyebrow block mb-2">Colophon</span>
+      <div className="inset-panel p-5">
+        <span className="app-meta block mb-2">Colophon</span>
         <div className="flex items-center gap-3 mb-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-card border border-border-subtle text-accent p-1.5 shadow-xs">
             <Logo className="h-full w-full object-contain" />
           </div>
-          <h2 className="font-serif text-lg font-normal text-text-primary">
+          <h2 className="font-heading text-lg font-normal text-text-primary">
             Atten<span className="text-text-primary dark:text-white">-</span>Dance
           </h2>
         </div>

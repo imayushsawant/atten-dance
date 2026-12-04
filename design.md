@@ -1,289 +1,326 @@
-# Atten-Dance — Design System & Application Guidelines
-
-A unified editorial design system for Atten-Dance across Web Desktop, Web Mobile, and PWA.
-
+---
+name: Reusable UI Design Spec
+description: Cool neutral surfaces, cobalt actions, serif display type, and compact application controls.
+colors:
+  primary: "#284DC8"
+  primary-hover: "#2140A8"
+  on-primary: "#FFFFFF"
+  editorial-light-primary: "#4169D8"
+  editorial-light-primary-hover: "#3455B8"
+  editorial-light-canvas: "#F6F7F8"
+  editorial-light-text: "#282A2D"
+  editorial-light-muted: "#6A7281"
+  editorial-light-border: "#DCDFE6"
+  editorial-light-raised: "#F2F3F6"
+  light-canvas: "#FFFFFF"
+  light-surface: "#FFFFFF"
+  light-table-header: "#F0F4FC"
+  light-hover: "#F4F6FA"
+  light-border: "#DCE4F1"
+  light-row-divider: "#EDF0F5"
+  light-text: "#17243A"
+  light-muted: "#52617A"
+  light-secondary-button-ink: "#3A4759"
+  light-secondary-button-border: "#D8DFE8"
+  light-field-border: "#DBE2ED"
+  light-search-border: "#DFE5ED"
+  light-selection: "#F0F4FF"
+  light-selection-ink: "#2448AF"
+  light-focus: "#5E6573"
+  light-field-focus: "#8D94A1"
+  dark-canvas: "#101010"
+  dark-surface: "#181818"
+  dark-raised: "#222222"
+  dark-hover: "#2B2B2B"
+  dark-border: "#363636"
+  dark-text: "#EDEDED"
+  dark-muted: "#ADADAD"
+  dark-selection: "#212E50"
+  dark-accent-ink: "#A4BAFF"
+  light-positive-fill: "#DDF8E9"
+  light-positive-ink: "#186244"
+  light-positive-border: "#91C9AD"
+  dark-positive-fill: "#133328"
+  dark-positive-ink: "#A8DFBE"
+  dark-positive-border: "#346C54"
+  light-negative-fill: "#FCE7EB"
+  light-negative-ink: "#8A2D46"
+  light-negative-border: "#DE9DAD"
+  dark-negative-fill: "#3B2029"
+  dark-negative-ink: "#FFBECA"
+  dark-negative-border: "#825062"
+typography:
+  display:
+    fontFamily: "Gambetta, Georgia, serif"
+    fontSize: "62px"
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: "-2.8px"
+  editorial-heading:
+    fontFamily: "Gambetta, Georgia, serif"
+    fontSize: "46px"
+    fontWeight: 500
+    lineHeight: 1.18
+    letterSpacing: "-1.6px"
+  editorial-body:
+    fontFamily: "Switzer, DM Sans, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.75
+  editorial-action:
+    fontFamily: "Switzer, DM Sans, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: 1.5
+  app-title:
+    fontFamily: "Manrope, DM Sans, sans-serif"
+    fontSize: "40px"
+    fontWeight: 750
+    lineHeight: 1.16
+    letterSpacing: "-0.045em"
+  panel-title:
+    fontFamily: "Manrope, DM Sans, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+    letterSpacing: "-0.35px"
+  dialog-title:
+    fontFamily: "Manrope, DM Sans, sans-serif"
+    fontSize: "24px"
+    fontWeight: 750
+    letterSpacing: "-0.8px"
+  app-body:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.6
+  app-action:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 550
+  app-metadata:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+  metric:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.05em"
+rounded:
+  badge: "5px"
+  field: "6px"
+  control: "7px"
+  icon-control: "8px"
+  framed-panel: "10px"
+  small-surface: "12px"
+  panel: "14px"
+  compact-utility-panel: "16px"
+  utility-panel: "22px"
+  pill: "999px"
+spacing:
+  tight: "4px"
+  compact: "8px"
+  control-gap: "12px"
+  mobile-app-gutter: "16px"
+  panel-gap: "18px"
+  panel-inset: "20px"
+  group-gap: "24px"
+  dialog-inset: "28px"
+  app-block-inset: "32px"
+  editorial-gutter: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.app-action}"
+    rounded: "{rounded.control}"
+    height: "40px"
+    padding: "8px 14px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-secondary-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-secondary-button-ink}"
+    typography: "{typography.app-action}"
+    rounded: "{rounded.control}"
+    height: "36px"
+    padding: "8px 12px"
+  button-secondary-dark:
+    backgroundColor: "{colors.dark-raised}"
+    textColor: "{colors.dark-text}"
+    typography: "{typography.app-action}"
+    rounded: "{rounded.control}"
+    height: "36px"
+    padding: "8px 12px"
+  button-editorial-primary-light:
+    backgroundColor: "{colors.editorial-light-primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.editorial-action}"
+    rounded: "{rounded.pill}"
+    height: "45px"
+    padding: "12px 19px"
+  button-editorial-primary-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.editorial-action}"
+    rounded: "{rounded.pill}"
+    height: "45px"
+    padding: "12px 19px"
+  nav-item-selected-light:
+    backgroundColor: "{colors.light-selection}"
+    textColor: "{colors.light-selection-ink}"
+    rounded: "{rounded.small-surface}"
+    height: "44px"
+    padding: "0 10px 0 20px"
+  nav-item-selected-dark:
+    backgroundColor: "{colors.dark-selection}"
+    textColor: "{colors.dark-accent-ink}"
+    rounded: "{rounded.small-surface}"
+    height: "44px"
+    padding: "0 10px 0 20px"
+  panel-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-text}"
+    rounded: "{rounded.panel}"
+  panel-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.dark-text}"
+    rounded: "{rounded.panel}"
+  text-field-light:
+    backgroundColor: "{colors.light-surface}"
+    rounded: "{rounded.field}"
+    height: "38px"
+    padding: "10px 11px"
+  text-field-dark:
+    backgroundColor: "{colors.dark-raised}"
+    textColor: "{colors.dark-text}"
+    rounded: "{rounded.field}"
+    height: "38px"
+    padding: "10px 11px"
+  dialog-light:
+    backgroundColor: "{colors.light-surface}"
+    textColor: "{colors.light-text}"
+    rounded: "{rounded.small-surface}"
+    padding: "{spacing.dialog-inset}"
+    width: "590px"
+  dialog-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.dark-text}"
+    rounded: "{rounded.small-surface}"
+    padding: "{spacing.dialog-inset}"
+    width: "590px"
 ---
 
-## 1. Design Principles
+# UI Design Spec
 
-1. **Editorial, not "SaaS dashboard."** Serif headlines + a warm paper background give it a ledger/notebook feel. Protect this across all pages and modals. Do not swap in generic sans heading fonts or loud neon gradients.
-2. **Calm by default, loud only for risk.** The palette is muted greens, creams, and earthy tones. Red/terracotta appears only when something needs attention or drops below threshold. If everything is red or highlighted, nothing is.
-3. **Hierarchy through type, not boxes.** Small tracked-out uppercase eyebrow (`text-muted`, tracked `0.18–0.22em`), then a serif title (`font-serif`), then content. Repeated consistently across cards, modals, and sections.
-4. **One dark surface for the primary action.** In the main content area, the dark-green card (or primary CTA) is the singular filled-dark element. Secondary actions remain on paper cards.
-5. **Generous whitespace, thin borders, no heavy shadows.** Flat, paper-like surfaces with 1px subtle borders (`--border-subtle`). No heavy drop shadows or glassy blurs.
-6. **Mobile & PWA first-class ergonomics.** Ergonomic thumb reach, safe-area inset preservation, clean bottom navigation for core tasks, and responsive ledger tables with horizontal scroll and sticky headers.
+## Overview
 
----
+Use cool neutrals, a single cobalt accent, and fine borders. Editorial surfaces pair large serif headlines with a pale gray canvas and generous whitespace. Application surfaces use crisp sans-serif headings, compact controls, and aligned rows on an open canvas. In dark mode, near-black, charcoal, and raised gray distinguish the same layers.
 
-## 2. Color Palette & Tokens
+## Colors
 
-### Core Neutrals (Light Mode)
+| Role | Light app | Light editorial | Dark |
+| --- | --- | --- | --- |
+| Page canvas | `light-canvas` | `editorial-light-canvas` | `dark-canvas` |
+| Panels | `light-surface` | `light-surface` | `dark-surface` |
+| Table headers or framed chrome | `light-table-header` | `editorial-light-raised` | `dark-raised` |
+| Primary text | `light-text` | `editorial-light-text` | `dark-text` |
+| Supporting text | `light-muted` | `editorial-light-muted` | `dark-muted` |
+| Main border | `light-border` | `editorial-light-border` | `dark-border` |
+| Filled action and hover | `primary` / `primary-hover` | `editorial-light-primary` / `editorial-light-primary-hover` | `primary` / `primary-hover` |
+| Selected navigation | `light-selection-ink` on `light-selection` | | `dark-accent-ink` on `dark-selection` |
 
-| Token | Hex | Usage |
-|---|---|---|
-| `--bg-page` | `#F3F0E8` | Main page canvas background (warm cream paper) |
-| `--bg-card` | `#FBF9F5` | Primary cards, table container, inputs, modals |
-| `--bg-panel` | `#EBE6DA` | Recessed container panels (e.g. Next Move panel) |
-| `--bg-chip` | `#E8E4D6` | Pills, tags, inactive toggle segment, secondary chips |
-| `--bg-track` | `#E9E4DC` | Empty portion of progress bars, ring tracks |
-| `--border-subtle` | `#E6E1D5` | Card borders, table dividers, input borders |
-| `--border-strong` | `#D9D3C4` | Focused boundaries, active outlines, gridlines |
+- Use white text on filled cobalt buttons. In dark mode, use the pale blue accent for text links, outlines, and selection indicators.
+- Apply low-contrast neutral fills to ordinary hovers. Use a blue wash and stronger ink for selection. Keep green and rose for labeled positive and negative states.
+- Switch text, borders, fills, and focus colors together when the theme changes. Check contrast on the actual background, especially for small labels and text on tinted fills.
 
-### Brand & Sidebar
+## Typography
 
-| Token | Hex | Usage |
-|---|---|---|
-| `--forest-900` | `#1F3329` | Primary headings, dark ink text |
-| `--forest-800` | `#25392F` | Sidebar background, primary CTA card, active toggle |
-| `--forest-700` | `#2F4739` | Hover state on dark surfaces, icon tile on dark CTA |
-| `--sidebar-bg` | `#25392F` | Desktop & mobile drawer sidebar background |
-| `--sidebar-divider` | `#3A4F43` | Hairline dividers inside the sidebar |
-| `--sidebar-text` | `#D9DDD3` | Default navigation labels |
-| `--sidebar-text-muted` | `#9FAC9F` | Section labels (`WORKSPACE`, `SEMESTER`), taglines |
-| `--nav-active-bg` | `#EBE3D3` | Active nav item fill (light beige on dark sidebar) |
-| `--nav-active-text` | `#1F3329` | Active nav item label text |
-| `--accent` | `#D9663F` | 3px active-nav left edge bar, logo dot, hyphen in wordmark |
+- **Editorial display.** Gambetta in weight 600. Above `1050px`, use `clamp(40px, 4.4vw, 62px)` with `1.12` line height and `-2.8px` tracking. Use `60px` between `761px` and `1050px`. At `760px` and below, use `clamp(34px, 8.5vw, 53px)`, `1.16` line height, and `-1.7px` tracking.
+- **Editorial section headings.** Gambetta in weight 500, `clamp(31px, 3.8vw, 46px)`, with `1.18` line height and `-1.6px` tracking. Use `32px` on narrow screens. Set supporting prose in Switzer at `15–17px` with `1.75–1.8` line height. Keep section introductions around `370px` wide and hero prose around `410px` on wide layouts.
+- **App hierarchy.** Use Manrope for page, panel, and dialog titles. Scale the page title with `clamp(29px, 3vw, 40px)` and use `29px` on narrow screens. Panel headings use `16px` and dialogs use `24px`. Use DM Sans for copy, controls, and data. Set key UI labels at `14px`, field values at `13px`, metadata at `12px`, and compact table headings at `11px`.
+- **Numbers.** Use weight 700 and tabular figures for counters and large metrics. Scale metrics with `clamp(28px, 3vw, 40px)`. Use tabular figures for numeric navigation counters so the row stays steady as values change.
 
-### Semantic (Status)
+## Layout
 
-| Token | Hex | Meaning | Usage |
-|---|---|---|---|
-| `--ok` | `#7A8B6A` | Safe / Above threshold (>= 75%) | Progress bars, ring progress, positive status tags |
-| `--warn` | `#D4A04A` | Warning / Near threshold (70–74.9%) | Amber alert indicators and text |
-| `--risk` | `#C65F4A` | Danger / Below threshold (< 70%) | Terracotta indicators, danger alerts, at-risk stats |
-| `--ok-bg` | `#E6EADF` | Safe background tint | Icon tiles behind safe skips / positive actions |
-| `--risk-bg` | `#F7E4DE` | Danger background tint | Icon tiles behind warnings / at-risk counters |
+| Context | Wide layout | Narrow layout |
+| --- | --- | --- |
+| Editorial | Center a `1240px` maximum container with `48px` side gutters. Pair copy and a visual in a `1 : 1.15` grid with a `15px` gap. Use roughly `75–110px` of vertical padding for major sections. | Stack the lead columns at `1050px`. Use `20px` side gutters at `760px` and below. Give supporting copy and actions room to wrap. |
+| App shell | Use a `60px` sticky top bar and a `228px` side rail that collapses to `76px`. Cap the content at `1440px`. Set horizontal padding to `clamp(24px, 3.1vw, 48px)` and vertical padding to `32px`. | At `760px` and below, move navigation into a drawer sized `min(286px, 100vw - 36px)` over a scrim. Use `16px` horizontal and `24px` vertical content padding. |
+| Panels and forms | Use `18px` between adjacent panels and about `24px` between major groups. Use a two-column grid for related fields when there is room. | Stack paired panels at `1100px`. Four-cell metric strips become a `2 × 2` grid at `760px`. At `580px`, stack form fields and make search full width. |
+| Dense tables | Keep filters and search together in a wrapping toolbar. Set column and row padding around `20px` horizontally. | At `580px`, bring cell padding down to `12px` inline. Let the table and tab strip scroll within their own containers. A `640px` minimum table width preserves the columns, with the first column pinned at `clamp(132px, 40vw, 176px)`. Match its opaque fill to the header or body row. |
 
-### Text Colors
+## Elevation & Depth
 
-| Token | Hex | Usage |
-|---|---|---|
-| `--text-primary` | `#1F3329` | Headlines, large numbers, primary content |
-| `--text-secondary` | `#5E665E` | Subtitles, descriptive paragraphs, secondary meta |
-| `--text-muted` | `#8A8F85` | Eyebrow labels, table headers, axis ticks, captions |
-| `--text-on-dark` | `#F3F0E8` | High-contrast text on forest/dark surfaces |
+Use tonal layers and `1px` borders for most surfaces. Standard cards sit flat. Reserve visible shadows for floating controls, framed visuals, and overlays.
 
----
+| Surface | Treatment |
+| --- | --- |
+| Secondary button | `0 1px 2px #15274206` with a fine outline. |
+| Floating utility panel | Light `0 2px 6px #192E520A, 0 12px 32px #192E5214`. Dark `0 2px 6px #0002, 0 12px 32px #0003`. |
+| Editorial frame | Light `0 8px 24px #2B354814`. Dark `0 20px 70px #08090A26`. |
+| Floating editorial navigation | Surface color at `85%` opacity, `blur(22px) saturate(130%)`, a `1px` theme border, and a soft `0 6px 24px` shadow. |
+| Popover | `0 14px 50px #2C2E3320`. |
+| Modal | `0 24px 90px #23334C24` above a `3px` blurred scrim. Use `#21222559` in light mode and `#000B` in dark mode. |
 
-## 3. Dark Mode ("Notebook at Night")
+## Shapes
 
-Dark mode feels like the same paper ledger under ambient night lighting — deep green-black surfaces with warm cream text, not cold OLED black or washed-out gray.
+- Use `5–8px` corners for compact controls, fields, and badges. Give navigation rows and dialogs `12px` corners and bordered app panels `14px` corners.
+- Use `10px` corners on framed editorial visuals. Clip the frame contents to its contour. A floating utility panel uses `22px` corners in the expanded rail and `16px` in the collapsed rail.
+- Reserve full pills for prominent editorial actions and floating navigation. Use circles for avatars and small state markers. Let `1px` rules divide related items inside a shared rounded container.
 
-### Dark Tokens
+## Components
 
-| Token | Light Hex | Dark Hex | Notes |
-|---|---|---|---|
-| `--bg-page` | `#F3F0E8` | `#0F1713` | Deep green-black canvas |
-| `--bg-card` | `#FBF9F5` | `#16211B` | One step lighter than page canvas |
-| `--bg-panel` | `#EBE6DA` | `#121C17` | Recessed container tone |
-| `--bg-chip` | `#E8E4D6` | `#1F2D25` | Pills, inactive toggle, badge fills |
-| `--bg-track` | `#E9E4DC` | `#26352D` | Bar and ring tracks |
-| `--border-subtle` | `#E6E1D5` | `#233229` | Subtle dividers and card borders |
-| `--border-strong` | `#D9D3C4` | `#33463B` | Input borders, chart lines |
-| `--sidebar-bg` | `#25392F` | `#0A100D` | Darker than the page canvas |
-| `--sidebar-divider` | `#3A4F43` | `#1C2A22` | Hairline separators |
-| `--sidebar-text` | `#D9DDD3` | `#C9D0C4` | Default nav label |
-| `--sidebar-text-muted` | `#9FAC9F` | `#7F8C80` | Section headers |
-| `--nav-active-bg` | `#EBE3D3` | `#1F2D25` | Active nav fill |
-| `--nav-active-text` | `#1F3329` | `#F1EDE0` | Active nav text |
-| `--accent` | `#D9663F` | `#E8794F` | Lifted warm terracotta |
-| `--text-primary` | `#1F3329` | `#F1EDE0` | Warm cream |
-| `--text-secondary` | `#5E665E` | `#B7BFB2` | Muted cream |
-| `--text-muted` | `#8A8F85` | `#7F8B80` | Micro-copy and headers |
-| `--text-on-dark` | `#F3F0E8` | `#F1EDE0` | Surfaces on dark CTA |
-| `--ok` | `#7A8B6A` | `#9DB38A` | Lifted sage |
-| `--warn` | `#D4A04A` | `#E3B766` | Lifted warm amber |
-| `--risk` | `#C65F4A` | `#E27D67` | Lifted terracotta |
-| `--ok-bg` | `#E6EADF` | `#1E2E22` | Icon tile tint |
-| `--risk-bg` | `#F7E4DE` | `#3A211C` | Icon tile tint |
-| `--cta-bg` | `#25392F` | `#2C4236` | Lifted forest CTA |
-| `--cta-text` | `#F3F0E8` | `#F1EDE0` | Cream CTA text |
-| `--cta-tile` | `#2F4739` | `#3A5446` | Tile on CTA |
+Treat the button and field heights in the tokens as minimums so controls can grow with text.
 
----
+### Buttons and icons
 
-## 4. Typography & Iconography
+- Use a cobalt fill for the primary action. The desktop editorial pill has a `45px` minimum height and `12px 19px` padding. On narrow screens it keeps the minimum height and reduces type to `13px` and padding to `11px 14px`. Pair it with a quiet text action when needed.
+- App buttons use `7px` corners, `14px` text at weight 550, and an `8px` icon-to-label gap. Primary buttons have a `40px` minimum height and `8px 14px` padding. Secondary buttons have a `36px` minimum height, `8px 12px` padding, and an outlined surface. Dark mode uses the raised fill for secondary buttons and the hover fill on pointer hover.
+- Use outline icons with `currentColor`. Use roughly `14–18px` glyphs in rows and controls and `20px` for a dialog close icon. A square utility button can use a `36px` hit area, while editorial navigation controls have a `44px` minimum height. Give icon-only controls accessible names and enough space to work by touch.
 
-| Role | Family | Fallback | Weights |
-|---|---|---|---|
-| **Display / Headings / Big Numbers** | **Source Serif 4** | Newsreader, Georgia, serif | 400 (Titles), 600 (Stats & Emphasis) |
-| **UI / Body / Tables / Navigation** | **Inter** | -apple-system, system-ui, sans-serif | 400 (Body), 500 (Labels/Nav), 600 (Semibold) |
-| **Iconography** | **Hugeicons (Stroke Rounded)** | `@hugeicons/react` + `@hugeicons/core-free-icons` | 1.5px consistent stroke width |
+### Navigation
 
-### Iconography System
-- Standardized on **Hugeicons Stroke Rounded** icon family for a modern, refined editorial aesthetic.
-- Centralized in `@/components/icons` with a uniform 1.5 stroke width, rounded caps, and consistent pixel grid.
-- Used across all navigation items, KPI metrics, buttons, dialogs, calendars, and tables.
+- Keep the editorial masthead transparent at rest. After about `48px` of scroll, give the centered identity and the right-side actions separate floating capsules. Keep the identity centered as the actions dock at the edge. At `620px` and below, move the identity to its own row. Offset in-page anchors by the height of the sticky header.
+- Use `44px` side navigation rows, a `4px` vertical gap, a leading outline icon, and a `14px` label. Pair the selected wash with stronger text and a `6px` accent dot. The collapsed rail retains icons and provides a tooltip on both hover and keyboard focus.
+- Use underlines for in-panel tabs, with a `2px` accent line and a bolder label on the selected tab. Keep tab text on one line inside any scrolling strip.
 
-### Universal Type Scale
+### Cards, rows, and badges
 
-- **H1 Page Title:** 32–44px (mobile) / 44–52px (desktop), 400 weight serif, `-0.01em` tracking, `--text-primary`.
-- **Card Title:** 22–28px, 400 weight serif, `--text-primary`.
-- **Primary Stat Numbers:** 44–56px, 600 weight serif, `-0.02em` tracking. Unit (`%`) at 28–32px.
-- **Eyebrow Label:** 11–12px, 500–600 weight sans, **0.18–0.22em tracking**, UPPERCASE, `--text-muted`.
-- **Body & Descriptions:** 14–15px, 400 weight sans, 1.5 line height, `--text-secondary`.
-- **Table Headers:** 11px, 600 weight sans, 0.18em tracking, UPPERCASE, `--text-muted`.
-- **Table Data:** 13–14px, 400/500 sans. Numeric values tabular, status colored when below threshold.
+- Give standard panels a `1px` border and `14px` corners. Use around `20px` of horizontal padding in panel headers and dense rows. Group related metrics into one divided panel, with the same scale and baseline across cells.
+- Use a tinted table header and fine horizontal row rules. Keep the primary cell stronger than supporting metadata. Use a quiet row hover and keep the first column readable when scrolling horizontally.
+- Use `5px` corners, `11px` labels, compact padding around `5px 7px`, and a `1px` outline for badges. Include text and, where useful, a small marker. Use the matching fill, text, and border trio for colored states. Compact in-row selectors can use a `28px` minimum height, with extra room where touch interaction is frequent.
 
----
+### Fields and overlays
 
-## 5. Navigation & Shell Layout
+- Place labels above fields with a `7px` gap. Standard fields are at least `38px` high, with a `6px` corner radius, `1px` outline, and `10px 11px` padding. Dark fields use the raised surface. Text areas may expand vertically.
+- Make search a `38px` high outlined control with a leading icon, `7px` corners, and a focus outline around the whole control. Align neighboring toolbar controls to the same height.
+- Use a centered dialog up to `590px` wide, with `28px` padding, a `12px` radius, and a scrollable body within the viewport. Align the title and close control at the top. Separate the right-aligned footer actions from the body with a thin rule. Give modal dialogs a visible close control, support Escape, contain keyboard focus while open, and return it on dismissal.
+- Anchor popovers to their controls. Use a `12px` radius, `18px` padding, and a `340px` width that shrinks to fit the viewport. Use thin separators between stacked actions.
+- Place transient feedback near the bottom center of the content area. Use `12px` type, `12px 15px` padding, `9px` corners, and light text on charcoal. Allow long messages to wrap within the viewport.
+- Use `2px` keyboard focus outlines. App buttons and links use a `3px` offset, fields use `2px`, and pill navigation can use an inset outline. Use the pale accent in dark mode. Give disabled controls a subdued appearance and expose their disabled state semantically.
 
-### Desktop Layout (≥ 1024px)
+### Framed visuals
 
-```
-┌──────────────┬─────────────────────────────────────────────────┐
-│ Sidebar      │ Top Header Cluster (Title, Eyebrow, View Toggle)│
-│ 260px Fixed  ├─────────────────────────────────────────────────┤
-│ --sidebar-bg │ Page Content Canvas                             │
-│              │ (Padding: 36px 48px, max-width fluid)           │
-└──────────────┴─────────────────────────────────────────────────┘
-```
+- Use the page theme inside a framed interface preview. Set its chrome one tone above the panel, separate the two with a fine border, and keep surrounding copy outside the frame. When the frame gets narrow, simplify its chrome and reduce inner padding so the controls stay legible.
 
-#### Sidebar Architecture
-- **Logo Area:** Custom SVG brand mark in `--accent` terracotta tile + wordmark **Atten-Dance** (hyphen highlighted in `--accent`), tagline below.
-- **`WORKSPACE` Section:**
-  - Dashboard (`/`)
-  - Log Attendance (`/input`)
-  - Calendar (`/calendar`)
-  - Analytics (`/analytics`)
-  - Safe Skips (`/safe-skips`)
-  - Recovery Plan (`/recovery`)
-  - History (`/history`)
-  - Attendance Predictor (`/predictor`)
-  - Time Window (`/time-window`)
-  - Settings (`/settings`)
-- **Lower Section:**
-  - Compact Semester tab (`/semesters`) with active semester indicator badge, located directly above the user profile block.
-- **Footer Block:**
-  - User avatar with initials (`--bg-chip` fill).
-  - User name & email.
-  - Quick Settings shortcut (`/settings`).
-  - Sign Out action.
-- **Active Navigation Indicator:**
-  - Rounded item with `--nav-active-bg` fill.
-  - 3px solid `--accent` indicator on the exact left edge.
-  - Bold label in `--nav-active-text`.
+### Motion
 
-### Mobile & PWA Layout (< 1024px)
-- **Top Bar:** Fixed/sticky header with safe-area top inset support. Displays the hamburger drawer trigger, Atten-Dance wordmark, active semester pill, and quick theme toggle.
-- **Slide-out Drawer:** Houses the full dark forest sidebar on mobile with tap-outside dismiss and smooth transition.
-- **Bottom Navigation Bar (PWA ergonomic thumb zone):**
-  - Instant access to top actions:
-    1. **Dashboard** (`/`)
-    2. **Log** (`/input`)
-    3. **Calendar** (`/calendar`)
-    4. **Analytics** (`/analytics`)
-    5. **More** (opens Drawer for Safe Skips, Recovery, Predictor, Settings)
-  - Height: 60px + `env(safe-area-inset-bottom)`.
-  - Background matches page/card with top subtle divider.
+| Interaction | Timing |
+| --- | --- |
+| App button or rail hover | `150ms` for color and fill changes. |
+| Editorial navigation hover | `180ms ease` for text and background. |
+| Rail collapse | `220ms cubic-bezier(0.22, 1, 0.36, 1)` for rail width and content offset together. |
+| Rail selection dot | `250ms ease-out` along a short arc between selected rows. |
+| Editorial navigation docking | `500ms cubic-bezier(0.22, 1, 0.36, 1)` for horizontal movement, with a `300ms ease` capsule fade. |
+| Overlay and toast entrance | `150–200ms ease` with an opacity fade and `4px` vertical travel. |
 
----
+Honor `prefers-reduced-motion` with immediate position and state changes. Keep selection, focus, and pressed states visible when animation is off.
 
-## 6. Page-by-Page Specifications
+## Do's and Don'ts
 
-### 6.1 Dashboard (`/`)
-
-#### Header Area
-- **H1:** Editorial statement (*"Know where you stand."*)
-- **Subtitle:** Current total sessions logged across subjects (`[X] sessions logged across [Y] subjects`).
-- **Action:** GitHub repository button aligned in the header row inside the page container.
-
-#### Dashboard Layout
-- **Row 1 (KPI Strip):** Completely fills the 12-column grid. Overall Attendance card spans 5 columns; remaining 7 columns host a 3-column subgrid for Safe Skips, At Risk, and Total Subjects.
-- **Row 2:** Subject Performance Vertical Bar Chart (8 cols) + "Next Move" Recommended Actions Panel (4 cols).
-- **Row 3:** Complete Subject Ledger Data Table.
-
-#### Row 1: KPI Strip (Full-Grid Fill)
-1. **Overall Attendance Card (`lg:col-span-5`):**
-   - Eyebrow: `OVERALL ATTENDANCE`
-   - Big serif percentage (e.g., `77.7%`).
-   - Sub-metrics row: `LECTURES [attended]/[total]   LABS [attended]/[total]`.
-   - Right visual: Circular Ring Chart (106px diameter, 12px stroke) with center percentage and `CURRENT POSITION` label.
-2. **Secondary Subgrid (`lg:col-span-7`, 3 equal columns `grid-cols-1 sm:grid-cols-3`):**
-   - **Safe Skips Card:**
-     - Eyebrow: `SAFE SKIPS`
-     - Big serif number (safe skips count or `∞`).
-     - Caption: *"Sessions you can safely miss"*.
-     - Icon: `--ok-bg` tile with sage shield glyph.
-   - **At Risk Card:**
-     - Eyebrow: `AT RISK`
-     - Big serif number in terracotta `--risk` (or `--ok` if 0).
-     - Caption: *"Subjects below target threshold"*.
-     - Icon: `--risk-bg` tile with terracotta alert glyph.
-   - **Total Subjects Card:**
-     - Eyebrow: `TOTAL SUBJECTS`
-     - Big serif number in `--text-primary`.
-     - Caption: *"Registered this semester"*.
-     - Icon: Neutral tile with book glyph.
-
-#### Row 2: Vertical Bar Chart & "Next Move" Panel
-- **Subject-by-Subject Vertical Bar Chart (`lg:col-span-8`):**
-  - Responsive vertical bar chart built with Recharts `BarChart`.
-  - Automatically distributes and sizes bars based on subject count with `maxBarSize={44}`, eliminating awkward gaps whether 3 or 10 subjects are registered.
-  - X-Axis displays subject names (with full name in themed tooltip).
-  - Y-Axis scaled 0% - 100% with light subtle grid lines.
-  - Dashed horizontal ReferenceLine at the semester target threshold (e.g. 75%).
-  - Color-coded bars: Sage (`--ok`) for $\ge$ target, Ochre (`--warn`) for near target, Terracotta (`--risk`) for below target.
-  - Header legend and footer link to full analytics.
-- **"Next Move" Panel (`lg:col-span-4`):**
-  - Recessed container (`--bg-panel`) with 28px padding.
-  - Eyebrow: `NEXT MOVE`
-  - Title: *"Recommended next actions"*
-  - Stack of 3 action cards (12px gap):
-    1. **Primary Action Card (`--cta-bg`):**
-       - **Action:** Log Attendance (`/input`).
-       - **Data/Copy:** Shows dynamic status (e.g. *"Log today's attendance"* or *"Keep your records up to date"*).
-       - **Styling:** Dark forest surface, text on dark, `--cta-tile` with pen glyph, cream chevron.
-    2. **Secondary Card 1 (`--bg-card`):**
-       - **Action:** Safe Skips (`/safe-skips`).
-       - **Data/Copy:** Derived from `analytics.overall.safeSkips` (e.g. *"You have N safe skips available"* or *"Plan your upcoming schedule"*).
-       - **Styling:** Paper card, `--border-subtle`, sage icon tile, muted chevron.
-    3. **Secondary Card 2 (`--bg-card`):**
-       - **Action:** Recovery Plan (`/recovery`).
-       - **Data/Copy:** Derived from `subjectsBelow` count (e.g. *"N subjects below target"* or *"All subjects above target"*).
-       - **Styling:** Paper card, terracotta icon tile if at risk / sage if safe, muted chevron.
-
-#### Row 3: Subject Ledger Table
-- Columns: `SUBJECT` · `OVERALL %` · `LECTURES` · `LABS`.
-- Header: Tracked uppercase 11px muted text.
-- Row: 42px height, 1px bottom border (`--border-subtle`), subtle hover row tint.
-- Lectures / Labs breakdown: attended / total in dark text with percentage in muted, turning terracotta only if below threshold. Em dash `—` for empty categories.
-
----
-
-### 6.2 Secondary Pages Guidelines
-
-All secondary pages adhere to the same editorial design tokens:
-1. **Header Pattern:** Eyebrow (e.g., `WORKSPACE / SAFE SKIPS`), serif title (e.g., *"Safe Skips Calculator"*), subtitle with contextual metadata.
-2. **Log Attendance (`/input`):**
-   - Clean date picker with previous/next arrows and calendar toggle.
-   - Subject entry cards: clean paper card with subject name, type tag (Lecture / Lab), and 3 distinct segmented buttons: `Attended` (sage), `Skipped` (terracotta), `No Class` (neutral).
-   - Already-logged records table with drag re-ordering and note indicator.
-3. **Calendar (`/calendar`):**
-   - Ledger calendar grid with day cells on `--bg-card`.
-   - Small status dots indicating attended/skipped/holiday.
-   - Day inspection drawer/card showing sessions logged on that date.
-4. **Analytics (`/analytics`):**
-   - Overall stats cards, attendance distribution breakdown, session timeline line chart, and lecture vs lab split comparisons using `--ok`, `--warn`, and `--risk` palette.
-5. **Safe Skips (`/safe-skips`) & Recovery (`/recovery`):**
-   - Individual subject cards with current percentage, safe skips / classes needed to recover to target, and interactive slider or goal simulator.
-6. **Predictor & Time Window (`/predictor`, `/time-window`):**
-   - Editorial form inputs (`--bg-card`, `--border-subtle`, focus with `--border-strong`).
-   - Outcome projections in serif typography with clear threshold indicators.
-7. **Semesters (`/semesters`, `/semesters/new`, `/semesters/:id/edit`):**
-   - Active semester highlight card with badge.
-   - Archive and edit semester forms styled as clean paper documents.
-8. **Settings (`/settings`):**
-   - Minimalist ledger preferences: Theme selector (Light / Dark / System), Target threshold slider, Data export & backup.
-9. **Login (`/login`):**
-   - Warm paper layout with bookish typography, clean auth card, and no loud neon glows.
-
----
-
-## 7. Modals & Dialogs
-
-- Backdrop: Subtle dark veil (`rgba(15, 23, 19, 0.6)` in light, `rgba(0, 0, 0, 0.7)` in dark) with light blur.
-- Container: Paper card `--bg-card`, 1px `--border-subtle`, 12px radius, no heavy drop shadow.
-- Header: Tracked uppercase eyebrow, serif modal title.
-- Actions: Primary button in `--forest-800` (cream text) or secondary outlined button (`--border-strong`).
+- Use blue where it helps someone identify a primary action, a selection, or keyboard focus.
+- Let typography, alignment, and spacing establish the hierarchy before adding visual effects.
+- Keep shadows on the surfaces that float. Use rules and tonal fills to group neighboring content.
+- Preserve label text and a visible state cue in both themes, including on narrow screens.
