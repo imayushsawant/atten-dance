@@ -110,9 +110,7 @@ export function AttendancePreview() {
                 <strong className="preview-result">
                   <span className="sr-only">{selected.safeSkips.lecture} </span>
                   <span className="preview-count" aria-hidden="true">
-                    <span style={{ transform: `translateY(-${skipCounts.indexOf(selected.safeSkips.lecture)}em)` }}>
-                      {skipCounts.map(count => <b key={count}>{count}</b>)}
-                    </span>
+                    {skipCounts.map(count => <b key={count} data-active={count === selected.safeSkips.lecture || undefined}>{count}</b>)}
                   </span>
                   <small>{selected.safeSkips.lecture === 1 ? 'lecture' : 'lectures'}</small>
                 </strong>
