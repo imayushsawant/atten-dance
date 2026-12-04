@@ -644,13 +644,13 @@ export default function InputPage({
                     {entry.subjectName}
                   </p>
                   {label && (
-                    <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                    <span className="status-badge shrink-0">
                       {label}
                     </span>
                   )}
                   {sequenceNumber !== null && (
                     <span
-                      className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-panel text-accent dark:text-text-primary border border-border-subtle"
+                      className="status-badge shrink-0 text-accent"
                       title={`Marked #${sequenceNumber} in sequence`}
                     >
                       #{sequenceNumber}
@@ -874,7 +874,7 @@ export default function InputPage({
                   {note.endDate && note.endDate > note.date ? 'Holiday / Multi-day Event' : 'Day Note'}
                 </p>
                 {note.endDate && note.endDate > note.date && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-warn/20 text-warn">
+                  <span className="status-badge text-accent">
                     {format(new Date(note.date + 'T00:00:00'), 'MMM d')} – {format(new Date(note.endDate + 'T00:00:00'), 'MMM d')}
                   </span>
                 )}
@@ -1038,7 +1038,7 @@ export default function InputPage({
                           {getSubjectName(record.subjectId)}
                         </p>
                         {label && (
-                          <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                          <span className="status-badge shrink-0">
                             {label}
                           </span>
                         )}

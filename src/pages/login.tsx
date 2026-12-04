@@ -231,8 +231,8 @@ export default function LoginPage() {
             /* Collision Modal / Card: Account created via Google OAuth, prompt to set password */
             <div>
               <div className="mb-6">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-selection border border-border-subtle dark:border-border-subtle text-accent text-[10px] font-semibold uppercase tracking-wider mb-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-selection" />
+                <div className="status-badge mb-3">
+                  <span className="status-badge mb-3" />
                   Account Found
                 </div>
                 <h1>
@@ -248,28 +248,32 @@ export default function LoginPage() {
 
               <form onSubmit={handleLinkPassword} className="space-y-3.5 mb-6">
                 <div>
-                  <label className="field-label">Create Password</label>
+                  <label htmlFor="link-password" className="field-label">Create Password</label>
                   <input
+                    id="link-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="At least 8 characters"
                     required
                     minLength={8}
                     value={linkPassword}
                     onChange={(e) => setLinkPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
-                  <label className="field-label">Confirm Password</label>
+                  <label htmlFor="link-confirm-password" className="field-label">Confirm Password</label>
                   <input
+                    id="link-confirm-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="Re-enter your password"
                     required
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
@@ -325,7 +329,6 @@ export default function LoginPage() {
             /* Forgot Password Form */
             <div>
               <div className="mb-6">
-                <span className="app-meta block mb-1">Account Recovery</span>
                 <h1>
                   Reset password
                 </h1>
@@ -372,8 +375,10 @@ export default function LoginPage() {
               ) : (
                 <form onSubmit={handleForgotPassword} className="space-y-3.5 mb-6">
                   <div>
-                    <label className="field-label">Email Address</label>
+                    <label htmlFor="reset-email" className="field-label">Email Address</label>
                     <input
+                      id="reset-email"
+                      autoComplete="email"
                       type="email"
                       placeholder="you@example.com"
                       required
@@ -382,7 +387,7 @@ export default function LoginPage() {
                         setForgotEmail(e.target.value);
                         setEmail(e.target.value);
                       }}
-                      className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                      className="w-full"
                     />
                   </div>
 
@@ -418,7 +423,6 @@ export default function LoginPage() {
             /* Normal Sign-In / Sign-Up Form */
             <div>
               <div className="mb-6">
-                <span className="app-meta block mb-1">Access Account</span>
                 <h1>
                   {isSignUp ? 'Create an account' : 'Welcome back'}
                 </h1>
@@ -433,33 +437,37 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-3.5 mb-6">
                 {isSignUp && (
                   <div>
-                    <label className="field-label">Full Name</label>
+                    <label htmlFor="account-name" className="field-label">Full Name</label>
                     <input
+                      id="account-name"
+                      autoComplete="name"
                       type="text"
                       placeholder="e.g. Alex Rivera"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                      className="w-full"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="field-label">Email Address</label>
+                  <label htmlFor="account-email" className="field-label">Email Address</label>
                   <input
+                    id="account-email"
+                    autoComplete="email"
                     type="email"
                     placeholder="you@example.com"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="field-label">Password</label>
+                    <label htmlFor="account-password" className="field-label">Password</label>
                     {!isSignUp && (
                       <button
                         type="button"
@@ -475,12 +483,14 @@ export default function LoginPage() {
                     )}
                   </div>
                   <input
+                    id="account-password"
+                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
                     type="password"
                     placeholder="••••••••"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 

@@ -143,7 +143,7 @@ function CalendarPicker({
       </button>
 
       {open && (
-        <div id={id + '-calendar'} className="app-popover time-window-popover absolute top-full left-0 z-[100] mt-2">
+        <div id={id + '-calendar'} className={cn("app-popover time-window-popover absolute top-full z-[100] mt-2", id === "tw-end-date" ? "right-0" : "left-0")}>
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-border-subtle">
             <button
               type="button"

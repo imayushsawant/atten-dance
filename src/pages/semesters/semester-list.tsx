@@ -191,11 +191,11 @@ export default function SemesterList() {
                         {sem.name}
                       </h3>
                       {sem.isActive && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-ok-bg text-ok">
+                        <span className="status-badge" data-tone="positive">
                           Active
                         </span>
                       )}
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-chip text-text-secondary">
+                      <span className="status-badge shrink-0">
                         {sem.calculationMethod === 'total_sessions' ? 'Total Sessions' : '50 / 50 Split'}
                       </span>
                     </div>

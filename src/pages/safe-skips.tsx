@@ -212,12 +212,12 @@ export default function SafeSkipsPage({ injectedAnalytics, isDemo, hideHeader }:
                     </p>
                   </div>
                   {isAtRisk ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-risk-bg text-risk">
+                    <span className="status-badge" data-tone="negative">
                       <AlertTriangleIcon className="h-3 w-3" />
                       At Risk
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-ok-bg text-ok">
+                    <span className="status-badge" data-tone="positive">
                       <ShieldCheckIcon className="h-3 w-3" />
                       Buffer Available
                     </span>

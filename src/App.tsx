@@ -31,10 +31,10 @@ function RootRoute() {
 
 function SessionUnavailable() {
   return (
-    <main className="min-h-screen grid place-content-center gap-4 p-6 text-center">
-      <h1 className="text-xl font-semibold">Unable to check your session</h1>
+    <main className="app-ui min-h-screen grid place-content-center gap-4 p-6 text-center" role="alert">
+      <h1>Unable to check your session</h1>
       <p className="text-sm text-text-secondary">Please check your connection and try again.</p>
-      <button className="rounded-lg bg-panel border border-border-strong px-4 py-2" onClick={() => window.location.reload()}>Retry</button>
+      <button type="button" className="app-button app-button-primary justify-self-center" onClick={() => window.location.reload()}>Retry</button>
     </main>
   );
 }

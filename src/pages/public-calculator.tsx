@@ -26,8 +26,9 @@ export default function PublicCalculator({ calculator }: { calculator: Calculato
   }
 
   const priority = fixed ? 'attendance' : calculator.mode;
+  const percentage = result?.percentage;
   const results = [
-    { key: 'attendance', label: 'Current attendance', value: result?.percentage?.toFixed(2) != null ? result.percentage.toFixed(2) + '%' : null },
+    { key: 'attendance', label: 'Current attendance', value: percentage == null ? null : percentage.toFixed(2) + '%' },
     { key: 'bunk', label: 'Safe classes to miss', value: result?.safeSkips },
     { key: 'recovery', label: 'Consecutive classes to attend', value: result?.recovery },
   ].sort((a, b) => Number(b.key === priority) - Number(a.key === priority));

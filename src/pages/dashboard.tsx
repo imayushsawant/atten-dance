@@ -201,7 +201,7 @@ export default function Dashboard() {
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ──────────────── Page Header ──────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border-subtle pb-6">
         <div>
@@ -444,7 +444,7 @@ export default function Dashboard() {
         <div className="table-scroll" tabIndex={0} role="region" aria-label="Subject attendance table">
           <table className="app-table">
             <thead>
-              <tr className="border-b border-border-subtle text-[11px] font-semibold tracking-[0.18em] text-text-muted uppercase">
+              <tr>
                 <th className="py-3 pr-4 font-semibold">Subject</th>
                 <th className="py-3 px-4 font-semibold text-right">Dashboard %</th>
                 <th className="py-3 px-4 font-semibold text-right">Lectures</th>

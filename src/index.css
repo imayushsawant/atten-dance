@@ -243,7 +243,7 @@
   transition: color 150ms, background-color 150ms, border-color 150ms;
 }
 
-.app-button:hover, .icon-button:hover { background: var(--hover); }
+.app-button:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--hover); }
 
 .app-button-primary {
   min-height: 40px;
@@ -254,9 +254,9 @@
   box-shadow: none;
 }
 
-.app-button-primary:hover { background: var(--primary-hover); }
+.app-button-primary:hover:not(:disabled) { background: var(--primary-hover); }
 .app-button-danger { border-color: var(--negative-border); background: var(--negative-fill); color: var(--negative-ink); }
-.app-button-danger:hover { background: color-mix(in srgb, var(--negative-fill) 86%, var(--negative-ink)); }
+.app-button-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--negative-fill) 86%, var(--negative-ink)); }
 .app-button:disabled, .icon-button:disabled { opacity: 0.5; }
 
 .icon-button {
@@ -359,7 +359,8 @@
 .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .app-table { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 0; text-align: start; }
 .app-table :is(th, td) { padding: 10px var(--space-inset); }
-.app-table thead th { background: var(--chrome); color: var(--muted-ink); font-size: 11px; font-weight: 700; }
+.app-table thead th { text-align: start; background: var(--chrome); color: var(--muted-ink); font-size: 11px; font-weight: 700; }
+.app-table thead th.text-right { text-align: right; }
 .app-table tbody tr { --row-fill: var(--surface); background: var(--row-fill); }
 .app-table tbody tr:hover { --row-fill: var(--hover); }
 .app-table tbody :is(th, td) { border-top: 1px solid var(--row-divider); }
@@ -503,6 +504,7 @@
 .metric-strip-three { --metric-columns: 3; }
 .time-window-popover { width: min(340px, calc(100vw - 64px)); }
 .app-popover button { min-height: 28px; }
+.app-popover button:focus-visible { outline-offset: -2px; }
 .app-dialog [aria-invalid="true"] { border-color: var(--negative-border); }
 
 @media (max-width: 580px) {

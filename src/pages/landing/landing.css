@@ -159,6 +159,7 @@
 
 .landing-demo-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px 36px; }
 .landing-section-heading > p { max-width: 370px; }
+.landing-demo-heading > p { color: color-mix(in srgb, var(--editorial-muted) 93%, var(--editorial-ink)); }
 
 .landing-feature-grid {
   display: grid;

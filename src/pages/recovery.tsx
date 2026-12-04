@@ -331,7 +331,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
                       Current: {s.combined.percentage.toFixed(1)}% • Target: {threshold}%
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-risk-bg text-risk">
+                  <span className="status-badge" data-tone="negative">
                     Recovery Needed
                   </span>
                 </div>

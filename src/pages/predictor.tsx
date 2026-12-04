@@ -335,7 +335,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                     {entry.subjectName}
                   </p>
                   {label && (
-                    <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip text-text-secondary">
+                    <span className="status-badge shrink-0">
                       {label}
                     </span>
                   )}
@@ -482,7 +482,7 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                       'status-badge',
                       isOverallPositive
                         ? 'bg-ok-bg text-ok border-ok-border'
-                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                        : 'bg-risk-bg text-risk border-risk-border'
                     )}
                   >
                     {isOverallPositive ? (
@@ -563,10 +563,10 @@ export default function PredictorPage({ injectedAnalytics, isDemo, hideHeader }:
                           <span className="line-through">Base: {s.combined.percentage.toFixed(1)}%</span>
                           <span
                             className={cn(
-                              'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border',
+                              'status-badge',
                               isPositive
                                 ? 'bg-ok-bg text-ok border-ok-border'
-                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                                : 'bg-risk-bg text-risk border-risk-border'
                             )}
                           >
                             {isPositive ? (

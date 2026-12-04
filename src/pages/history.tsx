@@ -9,10 +9,10 @@ import {
   TrashIcon,
   CheckIcon,
   CloseIcon,
+  SearchIcon,
 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { AppDialog } from '@/components/app-dialog';
-import { SearchIcon } from '@/components/icons';
 import { format } from 'date-fns';
 
 export interface HistoryPageProps {
@@ -150,7 +150,7 @@ export default function HistoryPage({
   }
 
   return (
-    <div className={cn("space-y-8 max-w-4xl mx-auto", hideHeader && "space-y-6 max-w-none")}>
+    <div className={cn("space-y-6 max-w-4xl mx-auto", hideHeader && "space-y-6 max-w-none")}>
       {/* Header */}
       {!hideHeader && (
         <div>
@@ -225,7 +225,7 @@ export default function HistoryPage({
             <div className="table-scroll" tabIndex={0} role="region" aria-label="Attendance history table">
               <table className="app-table">
                 <thead>
-                  <tr className="border-b border-border-subtle text-[11px] font-semibold tracking-[0.18em] text-text-muted uppercase">
+                  <tr>
                     <th className="py-3 pr-4 font-semibold">Date Logged</th>
                     <th className="py-3 px-4 font-semibold">Status</th>
                     <th className="py-3 pl-4 font-semibold text-right">Action</th>

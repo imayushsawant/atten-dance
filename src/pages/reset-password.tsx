@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
             /* Expired or Missing Token State */
             <div>
               <div className="mb-6">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-risk-bg border border-risk/30 text-risk text-[10px] font-semibold uppercase tracking-wider mb-3">
+                <div className="status-badge mb-3" data-tone="negative">
                   <span className="h-1.5 w-1.5 rounded-full bg-risk" />
                   Link Expired or Invalid
                 </div>
@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
             /* Password Reset Success State */
             <div>
               <div className="mb-6">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ok-bg border border-ok/30 text-ok text-[10px] font-semibold uppercase tracking-wider mb-3">
+                <div className="status-badge mb-3" data-tone="positive">
                   <span className="h-1.5 w-1.5 rounded-full bg-ok" />
                   Password Updated
                 </div>
@@ -132,7 +132,6 @@ export default function ResetPasswordPage() {
             /* New Password Form */
             <div>
               <div className="mb-6">
-                <span className="app-meta block mb-1">Set New Password</span>
                 <h1>
                   Create new password
                 </h1>
@@ -143,28 +142,32 @@ export default function ResetPasswordPage() {
 
               <form onSubmit={handleSubmit} className="space-y-3.5 mb-6">
                 <div>
-                  <label className="field-label">New Password</label>
+                  <label htmlFor="reset-password" className="field-label">New Password</label>
                   <input
+                    id="reset-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="At least 8 characters"
                     required
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
-                  <label className="field-label">Confirm New Password</label>
+                  <label htmlFor="reset-confirm-password" className="field-label">Confirm New Password</label>
                   <input
+                    id="reset-confirm-password"
+                    autoComplete="new-password"
                     type="password"
                     placeholder="Re-enter new password"
                     required
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-md border border-border-strong bg-card px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-border-subtle dark:focus:border-accent transition-colors"
+                    className="w-full"
                   />
                 </div>
 
