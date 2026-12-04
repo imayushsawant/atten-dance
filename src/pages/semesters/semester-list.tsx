@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { AppDialog } from '@/components/app-dialog';
 import { Link } from 'react-router';
 import {
   PlusIcon,
@@ -11,7 +11,6 @@ import {
   ShareIcon,
   DownloadIcon,
   CopyIcon,
-  AlertTriangleIcon,
 } from '@/components/icons';
 import { api } from '@/lib/api';
 import type { Semester } from '@/lib/api';
@@ -84,6 +83,12 @@ export default function SemesterList() {
     }
   }
 
+  function closeImport() {
+    setImportModalOpen(false);
+    setImportCode('');
+    setImportError('');
+  }
+
   async function handleImport(e: React.FormEvent) {
     e.preventDefault();
     if (!importCode.trim()) return;
@@ -120,8 +125,7 @@ export default function SemesterList() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <span className="eyebrow">Semester / Management</span>
-          <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+          <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
             Manage semesters
           </h1>
           <p className="text-xs text-text-secondary mt-1">
@@ -138,7 +142,7 @@ export default function SemesterList() {
           </button>
           <Link
             to="/semesters/new"
-            className="flex items-center gap-1.5 rounded-lg bg-forest-800 dark:bg-cta-bg px-4 py-2 text-xs font-medium text-text-on-dark hover:opacity-95 transition-opacity"
+            className="app-button app-button-primary"
           >
             <PlusIcon className="h-3.5 w-3.5" />
             New Semester
@@ -147,13 +151,13 @@ export default function SemesterList() {
       </div>
 
       {semesters.length === 0 ? (
-        <div className="ledger-card p-12 text-center">
+        <div className="app-panel p-12 text-center">
           <GraduationCapIcon className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-60" />
-          <h2 className="font-serif text-xl font-normal text-text-primary mb-1">No semesters enrolled</h2>
+          <h2 className="font-heading text-xl font-normal text-text-primary mb-1">No semesters enrolled</h2>
           <p className="text-xs text-text-secondary mb-6">Create your first semester to begin logging attendance.</p>
           <Link
             to="/semesters/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-forest-800 dark:bg-cta-bg px-5 py-2.5 text-xs font-medium text-text-on-dark hover:opacity-95 transition-opacity"
+            className="app-button app-button-primary"
           >
             <PlusIcon className="h-4 w-4" />
             Create Semester
@@ -165,8 +169,8 @@ export default function SemesterList() {
             <div
               key={sem.id}
               className={cn(
-                'ledger-card p-5 transition-colors',
-                sem.isActive && 'border-forest-800/40 dark:border-accent/40 bg-panel/30'
+                'app-panel p-5 transition-colors',
+                sem.isActive && 'border-accent/40 dark:border-accent/40 bg-panel/30'
               )}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -175,7 +179,7 @@ export default function SemesterList() {
                     className={cn(
                       'flex h-10 w-10 items-center justify-center rounded-xl shrink-0',
                       sem.isActive
-                        ? 'bg-forest-800 dark:bg-cta-bg text-text-on-dark'
+                        ? 'bg-primary text-on-primary'
                         : 'bg-chip text-text-muted'
                     )}
                   >
@@ -183,7 +187,7 @@ export default function SemesterList() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-serif text-base font-medium text-text-primary">
+                      <h3 className="font-heading text-base font-medium text-text-primary">
                         {sem.name}
                       </h3>
                       {sem.isActive && (
@@ -252,152 +256,75 @@ export default function SemesterList() {
         </div>
       )}
       
-      {/* End Semester Modal */}
-      {endConfirmId && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="ledger-card w-full max-w-sm p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-warn/15 text-warn mx-auto mb-3">
-              <PowerIcon className="h-6 w-6" />
-            </div>
-            <h2 className="font-serif text-xl font-normal text-text-primary mb-1">End Semester?</h2>
-            <p className="text-xs text-text-secondary mb-6 leading-relaxed">
-              This will deactivate the current semester and freeze attendance tracking. You can reactivate it at any time.
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setEndConfirmId(null)}
-                className="flex-1 rounded-md border border-border-strong py-2 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDeactivate(endConfirmId)}
-                className="flex-1 rounded-md bg-warn text-white py-2 text-xs font-medium hover:opacity-90 transition-opacity"
-              >
-                Confirm End
-              </button>
-            </div>
+      {endConfirmId && (
+        <AppDialog title="End semester?" onClose={() => setEndConfirmId(null)}>
+          <p className="text-text-secondary">Ending the semester pauses attendance tracking. You can reactivate it at any time.</p>
+          <div className="app-dialog-footer">
+            <button type="button" onClick={() => setEndConfirmId(null)} className="app-button">Cancel</button>
+            <button type="button" onClick={() => handleDeactivate(endConfirmId)} className="app-button app-button-primary">End semester</button>
           </div>
-        </div>,
-        document.body
+        </AppDialog>
       )}
 
-      {/* Delete Semester Modal */}
-      {deleteConfirmId && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="ledger-card w-full max-w-sm p-6 text-center border-risk/40">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-risk-bg text-risk mx-auto mb-3">
-              <AlertTriangleIcon className="h-6 w-6" />
-            </div>
-            <h2 className="font-serif text-xl font-normal text-text-primary mb-1">Delete Semester?</h2>
-            <p className="text-xs text-text-secondary mb-6 leading-relaxed">
-              This permanently removes the semester and all logged attendance records. This action cannot be undone.
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setDeleteConfirmId(null)}
-                className="flex-1 rounded-md border border-border-strong py-2 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDelete(deleteConfirmId)}
-                className="flex-1 rounded-md bg-risk text-white py-2 text-xs font-medium hover:opacity-90 transition-opacity"
-              >
-                Delete Permanently
-              </button>
-            </div>
+      {deleteConfirmId && (
+        <AppDialog title="Delete semester?" onClose={() => setDeleteConfirmId(null)}>
+          <p className="text-text-secondary">This permanently removes the semester and all logged attendance records.</p>
+          <div className="app-dialog-footer">
+            <button type="button" onClick={() => setDeleteConfirmId(null)} className="app-button">Cancel</button>
+            <button type="button" onClick={() => handleDelete(deleteConfirmId)} className="app-button app-button-danger">Delete permanently</button>
           </div>
-        </div>,
-        document.body
+        </AppDialog>
       )}
 
-      {/* Share Modal */}
-      {shareCode && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="ledger-card w-full max-w-sm p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-chip text-forest-800 dark:text-accent mx-auto mb-3">
-              <ShareIcon className="h-6 w-6" />
-            </div>
-            <span className="eyebrow text-[10px]">Share Code</span>
-            <h2 className="font-serif text-xl font-normal text-text-primary mt-1 mb-2">Share Semester</h2>
-            <p className="text-xs text-text-secondary mb-4 leading-relaxed">
-              Friends can use this code to copy this semester structure without your attendance logs.
-            </p>
-            <div className="flex items-center justify-center gap-2 p-3 bg-panel rounded-lg border border-border-strong mb-4">
-              <span className="font-mono text-2xl font-bold tracking-widest text-text-primary">{shareCode}</span>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(shareCode);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                }}
-                className="p-1.5 rounded hover:bg-chip transition-colors text-text-muted hover:text-text-primary"
-                title="Copy code"
-              >
-                {copied ? <CheckIcon className="h-4 w-4 text-ok" /> : <CopyIcon className="h-4 w-4" />}
-              </button>
-            </div>
+      {shareCode && (
+        <AppDialog title="Share semester" onClose={() => setShareCode(null)}>
+          <p className="text-text-secondary mb-4">Friends can use this code to copy your subject setup. Your attendance records stay private.</p>
+          <div className="inset-panel flex items-center justify-between gap-3 p-3">
+            <span className="font-mono text-xl font-bold tracking-widest">{shareCode}</span>
             <button
-              onClick={() => setShareCode(null)}
-              className="w-full rounded-md border border-border-strong py-2 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
+              type="button"
+              className="app-button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(shareCode);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
             >
-              Done
+              {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
             </button>
           </div>
-        </div>,
-        document.body
+          <div className="app-dialog-footer">
+            <button type="button" onClick={() => setShareCode(null)} className="app-button">Done</button>
+          </div>
+        </AppDialog>
       )}
 
-      {/* Import Modal */}
-      {importModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="ledger-card w-full max-w-sm p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-chip text-forest-800 dark:text-accent mx-auto mb-3">
-              <DownloadIcon className="h-6 w-6" />
+      {importModalOpen && (
+        <AppDialog title="Import semester" onClose={closeImport}>
+          <p className="text-text-secondary mb-4">Enter a 6-character share code from a classmate to copy their subject setup.</p>
+          <form onSubmit={handleImport}>
+            <label className="field-label" htmlFor="semester-import-code">Share code</label>
+            <input
+              id="semester-import-code"
+              type="text"
+              autoComplete="off"
+              placeholder="CODE"
+              value={importCode}
+              onChange={(event) => setImportCode(event.target.value.toUpperCase())}
+              className="w-full font-mono tracking-widest"
+              maxLength={6}
+              required
+            />
+            {importError && <p className="mt-2 text-risk" role="alert">{importError}</p>}
+            <div className="app-dialog-footer">
+              <button type="button" onClick={closeImport} className="app-button">Cancel</button>
+              <button type="submit" disabled={importing || !importCode.trim()} className="app-button app-button-primary">
+                {importing ? 'Importing…' : 'Import'}
+              </button>
             </div>
-            <span className="eyebrow text-[10px]">Import Structure</span>
-            <h2 className="font-serif text-xl font-normal text-text-primary mt-1 mb-2">Import Semester</h2>
-            <p className="text-xs text-text-secondary mb-4">
-              Enter a 6-character code from a classmate to copy their subject setup.
-            </p>
-            <form onSubmit={handleImport}>
-              <input
-                type="text"
-                placeholder="CODE"
-                value={importCode}
-                onChange={(e) => setImportCode(e.target.value.toUpperCase())}
-                className="w-full rounded-md border border-border-strong bg-card px-3 py-2.5 text-center text-lg font-mono tracking-widest uppercase text-text-primary outline-none focus:border-forest-800 dark:focus:border-accent mb-2"
-                maxLength={6}
-                required
-              />
-              {importError && (
-                <p className="text-xs text-risk text-center mb-3">{importError}</p>
-              )}
-              <div className="flex gap-2 mt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setImportModalOpen(false);
-                    setImportCode('');
-                    setImportError('');
-                  }}
-                  className="flex-1 rounded-md border border-border-strong py-2 text-xs font-medium text-text-secondary hover:bg-panel transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={importing || !importCode.trim()}
-                  className="flex-1 rounded-md bg-forest-800 dark:bg-cta-bg text-text-on-dark py-2 text-xs font-medium hover:opacity-95 transition-opacity disabled:opacity-50"
-                >
-                  {importing ? 'Importing…' : 'Import'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
+          </form>
+        </AppDialog>
       )}
     </div>
   );
