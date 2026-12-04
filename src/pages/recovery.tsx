@@ -115,8 +115,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
   if (!analytics) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center max-w-md mx-auto py-12">
-        <span className="eyebrow mb-2">No Active Semester</span>
-        <h1 className="font-serif text-2xl font-normal text-text-primary mb-2">
+        <h1 className="font-heading text-2xl font-normal text-text-primary mb-2">
           Recovery Planner Unavailable
         </h1>
         <p className="text-sm text-text-secondary">
@@ -154,8 +153,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <span className="eyebrow">Workspace / Recovery</span>
-            <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+            <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
               Recovery planner
             </h1>
             <p className="text-xs text-text-secondary mt-1">
@@ -167,7 +165,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
             onClick={() => document.getElementById('custom-target-calc')?.scrollIntoView({ behavior: 'smooth' })}
             className="self-start sm:self-auto flex items-center gap-2 rounded-lg border border-border-strong bg-card px-3.5 py-2 text-xs font-medium text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
           >
-            <TargetIcon className="h-3.5 w-3.5 text-forest-800 dark:text-accent" />
+            <TargetIcon className="h-3.5 w-3.5 text-accent" />
             Goal Simulator
           </button>
         </div>
@@ -175,14 +173,13 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
 
       {/* Recovery Status Card */}
       {analytics.overall.percentage >= threshold ? (
-        <div className="ledger-card p-6 border-ok/40 bg-ok-bg/15">
+        <div className="app-panel p-5 border-ok/40 bg-ok-bg/15">
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ok-bg text-ok shrink-0">
               <CheckCircleIcon className="h-5 w-5" />
             </div>
             <div>
-              <span className="eyebrow text-[10px]">Overall Standing</span>
-              <h2 className="font-serif text-xl font-normal text-text-primary mt-0.5">
+              <h2 className="font-heading text-xl font-normal text-text-primary mt-0.5">
                 Overall Attendance: {analytics.overall.percentage.toFixed(2)}%
               </h2>
               <p className="text-xs text-text-secondary mt-1">
@@ -194,14 +191,13 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
           </div>
         </div>
       ) : (
-        <div className="ledger-card p-6 border-risk/40 bg-risk-bg/15">
+        <div className="app-panel p-5 border-risk/40 bg-risk-bg/15">
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-risk-bg text-risk shrink-0">
               <HeartPulseIcon className="h-5 w-5" />
             </div>
             <div>
-              <span className="eyebrow text-[10px]">Action Required</span>
-              <h2 className="font-serif text-xl font-normal text-text-primary mt-0.5">
+              <h2 className="font-heading text-xl font-normal text-text-primary mt-0.5">
                 Overall Attendance: {analytics.overall.percentage.toFixed(2)}%
               </h2>
               <p className="text-xs text-text-secondary mt-1">
@@ -214,10 +210,10 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
 
       {/* Overall Recovery Quotas */}
       {analytics.overall.percentage < threshold && (analytics.overall.recovery.lecture > 0 || analytics.overall.recovery.lab > 0) && (
-        <div className="ledger-card p-6">
+        <div className="app-panel p-5">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUpIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
-            <h2 className="font-serif text-lg font-normal text-text-primary">Overall recovery targets</h2>
+            <TrendingUpIcon className="h-4 w-4 text-accent" />
+            <h2 className="font-heading text-lg font-normal text-text-primary">Overall recovery targets</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -229,7 +225,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
               {analytics.overall.recovery.lecture === -1 ? (
                 <p className="text-xs font-semibold text-risk">Impossible (Lab attendance too low)</p>
               ) : (
-                <div className="font-serif text-3xl font-semibold text-text-primary">
+                <div className="metric text-text-primary">
                   {analytics.overall.recovery.lecture}
                   <span className="text-xs font-normal text-text-secondary font-sans ml-1.5">more needed</span>
                 </div>
@@ -244,7 +240,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
               {analytics.overall.recovery.lab === -1 ? (
                 <p className="text-xs font-semibold text-risk">Impossible (Lecture attendance too low)</p>
               ) : (
-                <div className="font-serif text-3xl font-semibold text-text-primary">
+                <div className="metric text-text-primary">
                   {analytics.overall.recovery.lab}
                   <span className="text-xs font-normal text-text-secondary font-sans ml-1.5">more needed</span>
                 </div>
@@ -254,7 +250,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
 
           {analytics.overall.recovery.combinations?.length > 0 && (
             <div className="mt-4 pt-4 border-t border-border-subtle">
-              <span className="eyebrow text-[10px] block mb-2 flex items-center gap-1.5">
+              <span className="app-meta text-[10px] block mb-2 flex items-center gap-1.5">
                 <TargetIcon className="h-3 w-3" />
                 Balanced Attendance Combinations
               </span>
@@ -282,10 +278,10 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
 
       {/* Edge Warning: Subjects one skip away */}
       {edgeSubjects.length > 0 && (
-        <div className="ledger-card p-6 border-warn/40 bg-warn/10">
+        <div className="app-panel p-5 border-warn/40 bg-warn/10">
           <div className="flex items-center gap-2.5 mb-3 text-warn">
             <AlertTriangleIcon className="h-5 w-5" />
-            <h2 className="font-serif text-lg font-normal text-text-primary">
+            <h2 className="font-heading text-lg font-normal text-text-primary">
               Edge Warning — zero skips remaining
             </h2>
           </div>
@@ -318,18 +314,17 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
       {!allClear && (
         <div>
           <div className="mb-4">
-            <span className="eyebrow">Recovery Quotas</span>
-            <h2 className="font-serif text-xl font-normal text-text-primary mt-1">
+            <h2 className="font-heading text-xl font-normal text-text-primary mt-1">
               Consecutive sessions required to reach {threshold}%
             </h2>
           </div>
 
           <div className="space-y-4">
             {needsRecovery.map((s) => (
-              <div key={s.subjectId} className="ledger-card p-5 border-risk/40">
+              <div key={s.subjectId} className="app-panel p-5 border-risk/40">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-serif text-base font-medium text-text-primary">
+                    <h3 className="font-heading text-base font-medium text-text-primary">
                       {s.subjectName}
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">
@@ -351,7 +346,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
                         <span className="font-semibold text-risk">{s.lecture.percentage.toFixed(1)}%</span>
                       </div>
                       <div className="flex items-baseline gap-1 mt-1">
-                        <span className="font-serif text-3xl font-semibold text-text-primary">
+                        <span className="metric text-text-primary">
                           {s.recovery.lecture}
                         </span>
                         <span className="text-xs text-text-secondary ml-1">consecutive lectures to attend</span>
@@ -368,7 +363,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
                         <span className="font-semibold text-risk">{s.lab.percentage.toFixed(1)}%</span>
                       </div>
                       <div className="flex items-baseline gap-1 mt-1">
-                        <span className="font-serif text-3xl font-semibold text-text-primary">
+                        <span className="metric text-text-primary">
                           {s.recovery.lab}
                         </span>
                         <span className="text-xs text-text-secondary ml-1">consecutive labs to attend</span>
@@ -383,10 +378,10 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
       )}
 
       {/* Goal Simulator / Custom Target Calculator */}
-      <div id="custom-target-calc" className="ledger-card p-6">
+      <div id="custom-target-calc" className="app-panel p-5">
         <div className="flex items-center gap-2 mb-2">
-          <TargetIcon className="h-4 w-4 text-forest-800 dark:text-accent" />
-          <h2 className="font-serif text-xl font-normal text-text-primary">Goal Simulator</h2>
+          <TargetIcon className="h-4 w-4 text-accent" />
+          <h2 className="font-heading text-xl font-normal text-text-primary">Goal Simulator</h2>
         </div>
         <p className="text-xs text-text-secondary mb-6">
           Set a custom target percentage to calculate the sessions required across all subjects.
@@ -395,8 +390,8 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
         {/* Target Slider & Presets */}
         <div className="space-y-4 mb-6">
           <div className="flex items-center justify-between">
-            <span className="eyebrow text-[10px]">Target Percentage</span>
-            <span className="font-serif text-2xl font-semibold text-text-primary tabular-nums">
+            <span className="app-meta text-[10px]">Target Percentage</span>
+            <span className="font-heading text-2xl font-semibold text-text-primary tabular-nums">
               {targetPct}%
             </span>
           </div>
@@ -408,7 +403,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
             step="1"
             value={targetPct}
             onChange={(e) => handleTargetChange(Number(e.target.value))}
-            className="w-full accent-forest-800 dark:accent-accent cursor-pointer"
+            className="w-full accent-accent dark:accent-accent cursor-pointer"
           />
 
           <div className="flex items-center gap-2">
@@ -419,7 +414,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
                 className={cn(
                   'px-3 py-1 rounded-md text-xs font-medium transition-colors border',
                   targetPct === preset
-                    ? 'bg-forest-800 dark:bg-cta-bg text-text-on-dark border-transparent font-semibold'
+                    ? 'bg-primary text-on-primary border-transparent font-semibold'
                     : 'bg-card text-text-secondary border-border-subtle hover:bg-panel hover:text-text-primary'
                 )}
               >
@@ -432,7 +427,7 @@ export default function RecoveryPage({ injectedAnalytics, isDemo, hideHeader }: 
         {/* Target Results */}
         {targetResult && (
           <div className="space-y-3 pt-4 border-t border-border-subtle">
-            <span className="eyebrow text-[10px] block mb-2">Subject Targets for {targetPct}%</span>
+            <span className="app-meta text-[10px] block mb-2">Subject Targets for {targetPct}%</span>
             <div className="divide-y divide-border-subtle border border-border-subtle rounded-lg overflow-hidden bg-panel/20">
               {targetResult.results.map((r) => {
                 const needsLecture = r.lecture.sessionsNeeded > 0;
