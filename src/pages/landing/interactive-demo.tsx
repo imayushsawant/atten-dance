@@ -15,6 +15,8 @@ import {
   INITIAL_TALLY,
   INITIAL_RECORDS,
   calculateDemoAnalytics,
+  logDemoEntries,
+  type DemoEntry,
   type SubjectTally,
 } from './mock-data';
 
@@ -80,30 +82,11 @@ export function InteractiveDemo() {
   }, [tally]);
 
   // Handle Save from InputPage: updates tally & recalculates overall standing
-  const handleDemoSave = (
-    newEntries: Array<{ subjectId: string; type: 'lecture' | 'lab'; status: 'attended' | 'skipped' }>
-  ) => {
+  const handleDemoSave = (newEntries: DemoEntry[]) => {
     if (newEntries.length === 0) return;
 
     // 1. Update in-memory tally
-    setTally((prev) => {
-      const next = { ...prev };
-      for (const entry of newEntries) {
-        const currentSubj = next[entry.subjectId] || {
-          lecture: { attended: 0, total: 0 },
-          lab: { attended: 0, total: 0 },
-        };
-        const currentKind = currentSubj[entry.type];
-        next[entry.subjectId] = {
-          ...currentSubj,
-          [entry.type]: {
-            attended: currentKind.attended + (entry.status === 'attended' ? 1 : 0),
-            total: currentKind.total + 1,
-          },
-        };
-      }
-      return next;
-    });
+    setTally((prev) => logDemoEntries(prev, newEntries));
 
     // 2. Append timestamped entries to demo History
     const now = new Date();
