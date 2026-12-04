@@ -1,11 +1,9 @@
-# Attendance preview rehearsal
+# Attendance hero rehearsal
 
-The Stageshow static-card example supplied the cropped workspace, highlighted row, and overlapping detail card. This version uses Atten-Dance's sample semester and keeps the attendance percentages visible beside the safe-skips result. The compact layout shows fewer course rows so the result has room below the visible labels.
+The landing hero uses the Stageshow table-edit example as its motion reference. A measured pointer selects Operating Systems, holds its zero safe skips on screen, then selects Computer Networks to show four. Both counts come from the sample semester at a 75% target.
 
-Chrome captures covered 1440px and 390px in light and dark mode. The 390px Stageshow capture used reduced motion. The preview is a still, so there is no playback sequence to verify.
+The walkthrough plays once when the preview enters view. Stop freezes the current selection, Replay restarts it, and focusing a subject gives the visitor control. With reduced motion enabled the preview opens on Computer Networks and accepts manual selection.
 
-The final light-mode film checks ended with “rehearsal passed” at 1440px and 390px. The local film server served the existing icon bundle directly because Vite's import analysis returned a 500. The production preview loaded and was tested separately.
+Chrome playback checks covered 1440px and 390px, stop and replay, keyboard selection, and reduced motion. Both widths passed the Stageshow rehearsal gate. The film sampler reported gaps between frames and a possible subpixel shift in the semester badge, so it could not verify continuous motion at frame-level precision.
 
-Independent review caught the compact card sharing the browser's right edge. The card now sits one gutter inside the window. A short mask softens the lower crop, and the selected course and its percentage were checked again after switching to dark mode.
-
-The production preview was checked in Chrome. Other browser engines and live account creation were outside this review.
+Visual review led to a stronger accent on the safe-skip count, a fixed-width playback control, and a clearer lecture-attendance column heading. The existing browser frame keeps the final subject available for selection.
