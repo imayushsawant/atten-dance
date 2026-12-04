@@ -8,7 +8,7 @@ export default function LoadingScreen({ message = 'Loading' }: { message?: strin
           <Logo className="h-full w-full object-contain" />
         </div>
         <div className="flex flex-col items-center gap-2">
-          <div className="text-lg font-semibold tracking-tight text-text-primary font-serif">
+          <div className="text-lg font-semibold tracking-tight text-text-primary font-heading">
             Atten<span className="text-text-primary dark:text-white">-</span>Dance
           </div>
           <div className="flex items-center gap-2 text-xs text-text-muted">

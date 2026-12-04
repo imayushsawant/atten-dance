@@ -1,32 +1,17 @@
-import { NavLink, Link, Outlet, useLocation } from 'react-router';
-import { useState, useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  DashboardIcon,
-  PenLineIcon,
-  CalendarIcon,
-  AnalyticsIcon,
-  ShieldCheckIcon,
-  HeartPulseIcon,
-  HistoryIcon,
-  CalculatorIcon,
-  TimeWindowIcon,
-  SemestersIcon,
-  SettingsIcon,
-  MenuIcon,
-  CloseIcon,
-  LogoutIcon,
-  SunIcon,
-  MoonIcon,
-  MoreHorizontalIcon,
+  AnalyticsIcon, CalculatorIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon,
+  CloseIcon, DashboardIcon, HeartPulseIcon, HistoryIcon, LogoutIcon, MenuIcon,
+  MoonIcon, PenLineIcon, SemestersIcon, SettingsIcon, ShieldCheckIcon, SunIcon, TimeWindowIcon,
 } from '@/components/icons';
-import { cn } from '@/lib/utils';
+import { Logo } from '@/components/logo';
 import { useSession, signOut } from '@/lib/auth-client';
 import { useTheme } from '@/lib/theme-provider';
-import { api } from '@/lib/api';
-import type { Semester } from '@/lib/api';
-import { Logo } from '@/components/logo';
+import { api, type Semester } from '@/lib/api';
+import './app-shell.css';
 
-const workspaceNavItems = [
+const navigation = [
   { to: '/dashboard', icon: DashboardIcon, label: 'Dashboard' },
   { to: '/input', icon: PenLineIcon, label: 'Log Attendance' },
   { to: '/calendar', icon: CalendarIcon, label: 'Calendar' },
@@ -36,314 +21,207 @@ const workspaceNavItems = [
   { to: '/history', icon: HistoryIcon, label: 'History' },
   { to: '/predictor', icon: CalculatorIcon, label: 'Predictor' },
   { to: '/time-window', icon: TimeWindowIcon, label: 'Time Window' },
+  { to: '/semesters', icon: SemestersIcon, label: 'Semesters' },
   { to: '/settings', icon: SettingsIcon, label: 'Settings' },
 ];
 
-export default function AppShell() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeSemester, setActiveSemester] = useState<Semester | null>(null);
-  const location = useLocation();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const mainRef = useRef<HTMLElement>(null);
-  const { resolved, setTheme } = useTheme();
+function WorkspaceNav({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+  const selectedTop = useRef<number | undefined>(undefined);
+  const [tooltip, setTooltip] = useState<{ label: string; top: number; left: number } | null>(null);
 
-  // Close sidebar on route change & smoothly reset scroll
-  useEffect(() => {
-    setSidebarOpen(false);
-    mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname]);
+  useLayoutEffect(() => {
+    const dot = navRef.current?.querySelector<HTMLElement>('[aria-current="page"] .workspace-nav-dot');
+    if (!dot) return;
+    const top = dot.getBoundingClientRect().top;
+    const distance = selectedTop.current === undefined ? 0 : selectedTop.current - top;
+    if (distance && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dot.animate(
+        [{ transform: 'translate(0, ' + distance + 'px)' }, { transform: 'translate(-7px, ' + distance / 2 + 'px)' }, { transform: 'translate(0, 0)' }],
+        { duration: 250, easing: 'ease-out' },
+      );
+    }
+    selectedTop.current = top;
+  }, [pathname]);
 
-  // Load active semester for sidebar & header pills
-  useEffect(() => {
-    api.semesters.getActive()
-      .then((sem) => setActiveSemester(sem))
-      .catch(() => { });
-  }, [location.pathname]);
+  function showTooltip(link: HTMLAnchorElement, label: string) {
+    if (!collapsed) return;
+    const box = link.getBoundingClientRect();
+    setTooltip({ label, top: box.top + box.height / 2, left: box.right + 16 });
+  }
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-page text-text-primary font-sans">
-      {/* Sidebar - Desktop fixed & Mobile slide-over drawer */}
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-sidebar-bg text-sidebar-text transition-transform duration-300 ease-out',
-          'border-r border-sidebar-divider',
-          'pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]',
-          'lg:static lg:translate-x-0 lg:shrink-0',
-          sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        )}
-      >
-        {/* Brand Header */}
-        <div className="flex h-20 items-center justify-between border-b border-sidebar-divider px-5">
-          <Link to="/dashboard" className="flex items-center gap-3 group">
-            {/* SVG Brand Logo Mark */}
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 border border-white/10 text-accent p-1.5 shadow-xs transition-colors group-hover:bg-white/15">
-              <Logo className="h-full w-full object-contain" />
-            </div>
-            <div>
-              <div className="text-lg font-semibold tracking-tight text-text-on-dark flex items-center">
-                Atten<span className="text-white">-</span>Dance
-              </div>
-              <p className="text-xs text-sidebar-text-muted mt-1 leading-snug">
-                Because colleges make you dance for attendance.
-              </p>
-            </div>
-          </Link>
-
-          {/* Close button on mobile drawer */}
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="p-1.5 text-sidebar-text-muted hover:text-text-on-dark rounded-md lg:hidden"
-            aria-label="Close navigation"
+    <>
+      <nav ref={navRef} className="workspace-navigation" aria-label="Workspace" onScroll={() => setTooltip(null)}>
+        {navigation.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/dashboard'}
+            aria-label={label}
+            className="workspace-nav-link"
+            onFocus={(event) => showTooltip(event.currentTarget, label)}
+            onBlur={() => setTooltip(null)}
+            onMouseEnter={(event) => showTooltip(event.currentTarget, label)}
+            onMouseLeave={() => setTooltip(null)}
+            onClick={() => { setTooltip(null); onNavigate?.(); }}
           >
-            <CloseIcon className="h-5 w-5" />
+            <Icon aria-hidden="true" />
+            <span className="workspace-nav-label">{label}</span>
+            <span className="workspace-nav-dot" aria-hidden="true" />
+          </NavLink>
+        ))}
+      </nav>
+      {collapsed && tooltip && <span className="workspace-tooltip" style={{ top: tooltip.top, left: tooltip.left }} aria-hidden="true">{tooltip.label}</span>}
+    </>
+  );
+}
+
+export default function AppShell() {
+  const [collapsed, setCollapsed] = useState(() => {
+    const preference = localStorage.getItem('attendance-rail');
+    return preference ? preference === 'collapsed' : window.matchMedia('(max-width: 1000px)').matches;
+  });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeSemester, setActiveSemester] = useState<Semester | null>(null);
+  const [signOutState, setSignOutState] = useState<'idle' | 'pending' | 'error'>('idle');
+  const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const { resolved, setTheme } = useTheme();
+  const isDark = resolved === 'dark';
+  const ThemeIcon = isDark ? SunIcon : MoonIcon;
+  const CollapseIcon = collapsed ? ChevronRightIcon : ChevronLeftIcon;
+  const collapseLabel = collapsed ? 'Expand navigation' : 'Collapse navigation';
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+    drawerRef.current?.close();
+    let current = true;
+    api.semesters.getActive()
+      .then((semester) => { if (current) setActiveSemester(semester); })
+      .catch(() => {});
+    return () => { current = false; };
+  }, [pathname]);
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 760px)');
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches) drawerRef.current?.close();
+    }
+    mobile.addEventListener('change', closeOnDesktop);
+    return () => mobile.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+  function toggleRail() {
+    localStorage.setItem('attendance-rail', collapsed ? 'expanded' : 'collapsed');
+    setCollapsed(!collapsed);
+  }
+
+  async function handleSignOut() {
+    if (signOutState === 'pending') return;
+    setSignOutState('pending');
+    try {
+      const result = await signOut();
+      if (result.error) throw result.error;
+      window.location.assign('/login');
+    } catch {
+      setSignOutState('error');
+    }
+  }
+
+  return (
+    <div className="workspace" data-collapsed={collapsed}>
+      <a className="workspace-skip" href="#workspace-content">Skip to content</a>
+      <header className="workspace-header">
+        <div className="workspace-identity">
+          <button
+            type="button"
+            className="icon-button icon-button-quiet workspace-open"
+            aria-label="Open navigation"
+            aria-expanded={drawerOpen}
+            aria-controls="workspace-drawer"
+            onClick={() => { drawerRef.current?.showModal(); setDrawerOpen(true); }}
+          >
+            <MenuIcon aria-hidden="true" />
+          </button>
+          <Link to="/dashboard" className="workspace-brand"><Logo />Atten-Dance</Link>
+        </div>
+        <div className="workspace-header-actions">
+          {activeSemester && (
+            <Link to="/semesters" className="status-badge workspace-semester" title={activeSemester.name}>
+              <SemestersIcon size={15} aria-hidden="true" />
+              <span>{activeSemester.name}</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            className="icon-button icon-button-quiet"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+          >
+            <ThemeIcon aria-hidden="true" />
           </button>
         </div>
+      </header>
 
-        {/* Navigation Content */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 overscroll-contain">
-          {/* Section: WORKSPACE */}
-          <div>
-            <div className="px-3 pb-2 text-[11px] font-semibold tracking-[0.2em] text-sidebar-text-muted uppercase">
-              Workspace
-            </div>
-            <nav className="space-y-1">
-              {workspaceNavItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/dashboard'}
-                  className={({ isActive }) =>
-                    cn(
-                      'group relative flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-nav-active-bg text-nav-active-text font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-accent'
-                        : 'text-sidebar-text hover:bg-white/5 hover:text-text-on-dark'
-                    )
-                  }
-                >
-                  <item.icon className="h-4.5 w-4.5 shrink-0 opacity-80 group-hover:opacity-100" />
-                  <span className="truncate">{item.label}</span>
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-        </div>
-
-        {/* Lower section: Semester tab & User profile */}
-        <div className="border-t border-sidebar-divider p-3 space-y-1.5">
-          <NavLink
-            to="/semesters"
-            className={({ isActive }) =>
-              cn(
-                'group relative flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-nav-active-bg text-nav-active-text font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-accent'
-                  : 'text-sidebar-text hover:bg-white/5 hover:text-text-on-dark'
-              )
-            }
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <SemestersIcon className="h-4.5 w-4.5 shrink-0 opacity-80 group-hover:opacity-100" />
-              <span className="truncate">Semester</span>
-            </div>
-            {activeSemester && (
-              <span
-                className="text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-sidebar-text-muted group-hover:text-text-on-dark truncate max-w-[100px]"
-                title={`${activeSemester.name} (Target: ${activeSemester.threshold}%)`}
-              >
-                {activeSemester.name}
-              </span>
-            )}
-          </NavLink>
-
-          <div className="pt-1.5 border-t border-sidebar-divider">
-            <UserFooter onLoggingOut={() => setIsLoggingOut(true)} />
-          </div>
+      <aside className="workspace-rail" aria-label="Desktop navigation">
+        <WorkspaceNav collapsed={collapsed} />
+        <div className="workspace-rail-footer">
+          <AccountPanel onSignOut={handleSignOut} pending={signOutState === 'pending'} />
+          <button type="button" onClick={toggleRail} aria-label={collapseLabel} aria-expanded={!collapsed} className="workspace-collapse" title={collapseLabel}>
+            <CollapseIcon aria-hidden="true" />
+            <span className="workspace-nav-label">Collapse rail</span>
+          </button>
         </div>
       </aside>
 
-      {/* Backdrop for mobile drawer */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden animate-fade-in"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-        {/* Mobile Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle bg-card px-4 lg:hidden pt-[env(safe-area-inset-top,0px)]">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="rounded-lg p-2 text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
-            aria-label="Open navigation menu"
-          >
-            <MenuIcon className="h-5 w-5" />
-          </button>
-
-          <Link to="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-panel border border-border-subtle text-accent p-1">
-              <Logo className="h-full w-full object-contain" />
-            </div>
-            <span className="font-semibold text-sm text-text-primary tracking-tight">
-              Atten<span className="text-text-primary dark:text-white">-</span>Dance
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            {activeSemester && (
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-chip text-text-secondary max-w-[120px] truncate">
-                {activeSemester.name}
-              </span>
-            )}
-            <button
-              onClick={() => setTheme(resolved === 'dark' ? 'light' : 'dark')}
-              className="p-2 text-text-secondary hover:text-text-primary rounded-lg transition-colors"
-              aria-label="Toggle theme"
-            >
-              {resolved === 'dark' ? <SunIcon className="h-4 w-4 text-warn" /> : <MoonIcon className="h-4 w-4" />}
-            </button>
+      <dialog
+        ref={drawerRef}
+        id="workspace-drawer"
+        className="workspace-drawer"
+        aria-label="Navigation"
+        onClose={() => setDrawerOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      >
+        <div className="workspace-drawer-body">
+          <div className="workspace-drawer-header">
+            <Link to="/dashboard" className="workspace-brand" onClick={() => drawerRef.current?.close()}><Logo />Atten-Dance</Link>
+            <button type="button" className="icon-button icon-button-quiet" aria-label="Close navigation" onClick={() => drawerRef.current?.close()}><CloseIcon aria-hidden="true" /></button>
           </div>
-        </header>
-
-        {/* Scrollable Page Body */}
-        <main ref={mainRef} className="flex-1 overflow-y-auto overscroll-contain bg-page">
-          <div key={location.pathname} className="animate-fade-in p-4 sm:p-6 md:p-8 lg:p-12 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-12 max-w-[1600px] mx-auto w-full">
-            <Outlet />
+          <WorkspaceNav onNavigate={() => drawerRef.current?.close()} />
+          <div className="workspace-rail-footer">
+            <AccountPanel onSignOut={handleSignOut} pending={signOutState === 'pending'} onNavigate={() => drawerRef.current?.close()} />
           </div>
-        </main>
+          {signOutState === 'error' && <p className="p-4 text-risk" role="alert">Could not sign out. Try again.</p>}
+        </div>
+      </dialog>
 
-        {/* Mobile & PWA Bottom Navigation Bar */}
-        <nav className="fixed bottom-0 inset-x-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] bg-card border-t border-border-subtle lg:hidden">
-          <div className="grid grid-cols-5 w-full items-center">
-            <NavLink
-              to="/dashboard"
-              end
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-col items-center justify-center h-full gap-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-forest-800 dark:text-accent font-semibold' : 'text-text-muted hover:text-text-primary'
-                )
-              }
-            >
-              <DashboardIcon className="h-5 w-5" />
-              <span>Dashboard</span>
-            </NavLink>
-
-            <NavLink
-              to="/input"
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-col items-center justify-center h-full gap-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-forest-800 dark:text-accent font-semibold' : 'text-text-muted hover:text-text-primary'
-                )
-              }
-            >
-              <PenLineIcon className="h-5 w-5" />
-              <span>Log</span>
-            </NavLink>
-
-            <NavLink
-              to="/calendar"
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-col items-center justify-center h-full gap-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-forest-800 dark:text-accent font-semibold' : 'text-text-muted hover:text-text-primary'
-                )
-              }
-            >
-              <CalendarIcon className="h-5 w-5" />
-              <span>Calendar</span>
-            </NavLink>
-
-            <NavLink
-              to="/analytics"
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-col items-center justify-center h-full gap-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-forest-800 dark:text-accent font-semibold' : 'text-text-muted hover:text-text-primary'
-                )
-              }
-            >
-              <AnalyticsIcon className="h-5 w-5" />
-              <span>Analytics</span>
-            </NavLink>
-
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="flex flex-col items-center justify-center h-full gap-1 text-[11px] font-medium text-text-muted hover:text-text-primary transition-colors"
-            >
-              <MoreHorizontalIcon className="h-5 w-5" />
-              <span>More</span>
-            </button>
-          </div>
-        </nav>
-
-        {/* Logout Loading Overlay */}
-        {isLoggingOut && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in">
-            <div className="ledger-card p-8 flex flex-col items-center gap-4 max-w-xs text-center">
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-forest-800 dark:border-accent border-t-transparent" />
-              <p className="font-serif text-lg text-text-primary">Signing out...</p>
-            </div>
-          </div>
-        )}
-      </div>
+      <main id="workspace-content" ref={mainRef} tabIndex={-1} className="workspace-main">
+        <div className="app-page workspace-content"><Outlet /></div>
+      </main>
+      {signOutState !== 'idle' && <p className="app-toast workspace-toast" role="status">{signOutState === 'pending' ? 'Signing out…' : 'Could not sign out. Try again.'}</p>}
     </div>
   );
 }
 
-function UserFooter({ onLoggingOut }: { onLoggingOut: () => void }) {
+function AccountPanel({ onSignOut, pending, onNavigate }: { onSignOut: () => void; pending: boolean; onNavigate?: () => void }) {
   const { data: session } = useSession();
+  const user = session?.user;
+  if (!user) return null;
 
-  if (!session?.user) return null;
-
-  const user = session.user;
-  const initials = (user.name || user.email || '?')
-    .split(' ')
-    .map((w: string) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
+  const initials = (user.name || user.email).trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
   return (
-    <div className="flex items-center gap-2.5 rounded-lg px-2 py-1">
-      {user.image ? (
-        <img
-          src={user.image}
-          alt={user.name || 'User'}
-          className="h-8 w-8 rounded-full border border-sidebar-divider object-cover"
-          referrerPolicy="no-referrer"
-        />
-      ) : (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-nav-active-bg text-nav-active-text text-xs font-semibold">
-          {initials}
-        </div>
-      )}
-
-      <div className="flex-1 min-w-0">
-        <p className="truncate text-xs font-medium text-text-on-dark">{user.name}</p>
-        <p className="truncate text-[10px] text-sidebar-text-muted">{user.email}</p>
-      </div>
-
-      <Link
-        to="/settings"
-        className="p-1.5 text-sidebar-text-muted hover:text-text-on-dark rounded transition-colors"
-        title="Settings"
-      >
-        <SettingsIcon className="h-4 w-4" />
+    <div className="workspace-account">
+      <Link to="/settings" className="workspace-account-user" onClick={onNavigate} aria-label="Account settings" title="Account settings">
+        {user.image
+          ? <img className="workspace-avatar" src={user.image} alt="" referrerPolicy="no-referrer" />
+          : <span className="workspace-avatar" aria-hidden="true">{initials}</span>}
+        <span className="workspace-account-name">{user.name || user.email}</span>
       </Link>
-
-      <button
-        onClick={async () => {
-          onLoggingOut();
-          await signOut({ fetchOptions: { onSuccess: () => { window.location.href = '/login'; } } });
-        }}
-        className="p-1.5 text-sidebar-text-muted hover:text-risk rounded transition-colors"
-        title="Sign out"
-      >
-        <LogoutIcon className="h-4 w-4" />
+      <button type="button" className="icon-button icon-button-quiet" aria-label="Sign out" title="Sign out" disabled={pending} onClick={onSignOut}>
+        <LogoutIcon aria-hidden="true" />
       </button>
     </div>
   );

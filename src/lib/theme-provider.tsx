@@ -2,67 +2,46 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light' | 'system';
 
-type ThemeContextType = {
+const ThemeContext = createContext<{
   theme: Theme;
   resolved: 'dark' | 'light';
-  setTheme: (t: Theme) => void;
-};
-
-const ThemeContext = createContext<ThemeContextType>({
+  setTheme: (theme: Theme) => void;
+}>({
   theme: 'light',
   resolved: 'light',
   setTheme: () => {},
 });
 
-function getSystemTheme(): 'dark' | 'light' {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function applyTheme(resolved: 'dark' | 'light') {
-  const root = document.documentElement;
-  root.classList.remove('dark', 'light');
-  root.classList.add(resolved);
-  root.setAttribute('data-theme', resolved);
-
-  // Sync mobile status bar theme-color (Android Chrome & iOS Safari)
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#0F1713' : '#F3F0E8');
-  }
-}
+const systemPreference = '(prefers-color-scheme: dark)';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem('theme') as Theme | null;
-    return stored || 'light';
+    const saved = localStorage.getItem('theme');
+    return saved === 'dark' || saved === 'system' ? saved : 'light';
   });
-
-  const resolved = theme === 'system' ? getSystemTheme() : theme;
+  const [systemTheme, setSystemTheme] = useState<'dark' | 'light'>(
+    () => window.matchMedia(systemPreference).matches ? 'dark' : 'light',
+  );
+  const resolved = theme === 'system' ? systemTheme : theme;
 
   useEffect(() => {
-    applyTheme(resolved);
+    const preference = window.matchMedia(systemPreference);
+    const onChange = (event: MediaQueryListEvent) => setSystemTheme(event.matches ? 'dark' : 'light');
+    preference.addEventListener('change', onChange);
+    return () => preference.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolved;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101010' : '#FFFFFF');
   }, [resolved]);
 
-  // Listen for system preference changes
-  useEffect(() => {
-    if (theme !== 'system') return;
-
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => applyTheme(getSystemTheme());
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, [theme]);
-
-  function setTheme(t: Theme) {
-    setThemeState(t);
-    localStorage.setItem('theme', t);
+  function setTheme(nextTheme: Theme) {
+    setThemeState(nextTheme);
+    localStorage.setItem('theme', nextTheme);
   }
 
-  return (
-    <ThemeContext.Provider value={{ theme, resolved, setTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, resolved, setTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
