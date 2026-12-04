@@ -211,8 +211,7 @@ export default function CalendarPage() {
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
       <div>
-        <span className="eyebrow">Workspace / Calendar</span>
-        <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+        <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
           Attendance timeline
         </h1>
         <p className="text-xs text-text-secondary mt-1">
@@ -222,10 +221,10 @@ export default function CalendarPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Calendar Grid (8 cols on desktop) */}
-        <div className="ledger-card p-6 lg:col-span-8">
+        <div className="app-panel p-5 lg:col-span-8">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-6 pb-3 border-b border-border-subtle">
-            <h2 className="font-serif text-xl font-normal text-text-primary">
+            <h2 className="font-heading text-xl font-normal text-text-primary">
               {format(currentMonth, 'MMMM yyyy')}
             </h2>
             <div className="flex items-center gap-1.5">
@@ -291,9 +290,9 @@ export default function CalendarPage() {
                     !inMonth && 'opacity-25',
                     future && 'cursor-not-allowed opacity-20',
                     isSelected
-                      ? 'border-forest-800 dark:border-accent bg-panel font-semibold shadow-xs'
+                      ? 'border-accent bg-panel font-semibold shadow-xs'
                       : 'border-transparent hover:bg-panel/60',
-                    today && !isSelected && 'border-forest-800/30 text-forest-800 dark:text-accent font-semibold',
+                    today && !isSelected && 'border-accent/30 text-accent font-semibold',
                     hasNote && !isSelected && 'bg-warn/10 border-warn/30'
                   )}
                 >
@@ -304,7 +303,7 @@ export default function CalendarPage() {
                   <span
                     className={cn(
                       'font-medium mb-1',
-                      today && 'text-forest-800 dark:text-accent font-bold',
+                      today && 'text-accent font-bold',
                       isSelected && 'text-text-primary'
                     )}
                   >
@@ -355,11 +354,10 @@ export default function CalendarPage() {
         <div className="space-y-4 lg:col-span-4">
           {selectedDate ? (
             <>
-              <div className="ledger-card p-6">
+              <div className="app-panel p-5">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <span className="eyebrow text-[10px]">Day Details</span>
-                    <h3 className="font-serif text-xl font-normal text-text-primary mt-0.5">
+                    <h3 className="font-heading text-xl font-normal text-text-primary mt-0.5">
                       {format(new Date(selectedDate + 'T00:00:00'), 'EEEE')}
                     </h3>
                     <p className="text-xs text-text-muted">
@@ -389,7 +387,7 @@ export default function CalendarPage() {
                     </p>
                     <button
                       onClick={() => navigate(`/input?date=${selectedDate}`)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-forest-800 dark:bg-cta-bg px-4 py-2 text-xs font-medium text-text-on-dark hover:opacity-95 transition-opacity"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-on-primary hover:opacity-95 transition-opacity"
                     >
                       <PenLineIcon className="h-3.5 w-3.5" />
                       Log Attendance
@@ -423,7 +421,7 @@ export default function CalendarPage() {
               {selectedNote && (
                 <button
                   onClick={() => setShowNoteModal(true)}
-                  className="w-full ledger-card border-warn/40 bg-warn/10 p-4 text-left transition-colors hover:bg-warn/15 group"
+                  className="w-full app-panel border-warn/40 bg-warn/10 p-4 text-left transition-colors hover:bg-warn/15 group"
                 >
                   <div className="flex items-start gap-2.5">
                     <StickyNoteIcon className="h-4 w-4 text-warn mt-0.5 shrink-0" />
@@ -446,8 +444,8 @@ export default function CalendarPage() {
 
               {/* Detailed Session List for Day */}
               {selectedRecords.length > 0 && (
-                <div className="ledger-card p-4 space-y-2">
-                  <span className="eyebrow text-[10px] block mb-2">Sessions Order</span>
+                <div className="app-panel p-4 space-y-2">
+                  <span className="app-meta text-[10px] block mb-2">Sessions Order</span>
                   <div className="space-y-1.5 divide-y divide-border-subtle">
                     {selectedRecords.map((record, index) => {
                       const label = getRecordLabel(record);
@@ -488,7 +486,7 @@ export default function CalendarPage() {
               )}
             </>
           ) : (
-            <div className="ledger-card p-6 text-center text-text-muted text-xs">
+            <div className="app-panel p-5 text-center text-text-muted text-xs">
               Select any date on the calendar to inspect attendance sessions.
             </div>
           )}
