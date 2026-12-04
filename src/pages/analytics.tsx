@@ -9,7 +9,6 @@ import {
 } from '@/components/icons';
 import { api } from '@/lib/api';
 import type { Analytics } from '@/lib/api';
-import { useTheme } from '@/lib/theme-provider';
 import { cn } from '@/lib/utils';
 import {
   BarChart,
@@ -27,27 +26,23 @@ import {
   CartesianGrid,
 } from 'recharts';
 
-function getChartStyles(resolved: 'dark' | 'light') {
-  const isDark = resolved === 'dark';
-  return {
-    tick: isDark ? '#7F8C80' : '#8A8F85',
-    grid: isDark ? '#233229' : '#E6E1D5',
-    tooltipBg: isDark ? '#16211B' : '#FBF9F5',
-    tooltipBorder: isDark ? '#33463B' : '#D9D3C4',
-    tooltipColor: isDark ? '#F1EDE0' : '#1F3329',
-    legendColor: isDark ? '#B7BFB2' : '#5E665E',
-    lectures: isDark ? '#E8794F' : '#25392F', // Forest or terracotta accent
-    labs: isDark ? '#9DB38A' : '#7A8B6A',     // Sage
-    ok: isDark ? '#9DB38A' : '#7A8B6A',
-    warn: isDark ? '#E3B766' : '#D4A04A',
-    risk: isDark ? '#E27D67' : '#C65F4A',
-  };
-}
+const chartStyles = {
+  tick: 'var(--muted-ink)',
+  grid: 'var(--line)',
+  tooltipBg: 'var(--surface)',
+  tooltipBorder: 'var(--line)',
+  tooltipColor: 'var(--ink)',
+  legendColor: 'var(--muted-ink)',
+  lectures: 'var(--accent)',
+  labs: 'var(--muted-ink)',
+  ok: 'var(--positive-ink)',
+  warn: 'var(--accent)',
+  risk: 'var(--negative-ink)',
+};
 
 export default function AnalyticsPage() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
-  const { resolved } = useTheme();
 
   async function loadAnalytics() {
     try {
@@ -81,7 +76,7 @@ export default function AnalyticsPage() {
             <div key={i} className="h-36 rounded-xl shimmer" />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="panel-pair">
           <div className="h-80 rounded-xl shimmer" />
           <div className="h-80 rounded-xl shimmer" />
         </div>
@@ -92,8 +87,7 @@ export default function AnalyticsPage() {
   if (!analytics) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center max-w-md mx-auto py-12">
-        <span className="eyebrow mb-2">No Active Semester</span>
-        <h1 className="font-serif text-2xl font-normal text-text-primary mb-2">
+        <h1 className="font-heading text-2xl font-normal text-text-primary mb-2">
           Analytics Unavailable
         </h1>
         <p className="text-sm text-text-secondary">
@@ -104,7 +98,7 @@ export default function AnalyticsPage() {
   }
 
   const { stats, overall, threshold, semester } = analytics;
-  const cs = getChartStyles(resolved);
+  const cs = chartStyles;
 
   const barChartData = stats.map((s) => ({
     name: s.subjectName.length > 12 ? s.subjectName.substring(0, 12) + '…' : s.subjectName,
@@ -144,8 +138,7 @@ export default function AnalyticsPage() {
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
       <div>
-        <span className="eyebrow">Workspace / Analytics</span>
-        <h1 className="font-serif text-3xl font-normal text-text-primary mt-1">
+        <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
           Performance breakdown
         </h1>
         <p className="text-xs text-text-secondary mt-1">
@@ -154,51 +147,51 @@ export default function AnalyticsPage() {
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="ledger-card p-6 text-center">
-          <span className="eyebrow text-[10px]">
+      <div className="app-panel metric-strip metric-strip-three">
+        <div>
+          <span className="app-meta text-[10px]">
             Overall Standing
           </span>
-          <div className="flex items-baseline justify-center gap-1 mt-2">
+          <div className="flex items-baseline gap-1 mt-2">
             <span className={cn(
-              'font-serif text-4xl sm:text-5xl font-semibold tracking-tight',
+              'metric tracking-tight',
               overall.percentage >= threshold ? 'text-ok' : overall.percentage >= threshold - 5 ? 'text-warn' : 'text-risk'
             )}>
               {overall.percentage.toFixed(1)}
             </span>
-            <span className="font-serif text-2xl font-semibold text-text-secondary">%</span>
+            <span className="font-heading text-2xl font-semibold text-text-secondary">%</span>
           </div>
           <p className="text-xs text-text-muted mt-2">
             {overall.attended} / {overall.total} total sessions
           </p>
         </div>
 
-        <div className="ledger-card p-6 text-center">
-          <span className="eyebrow text-[10px]">Lectures Only</span>
-          <div className="flex items-baseline justify-center gap-1 mt-2">
+        <div className="text-left">
+          <span className="app-meta text-[10px]">Lectures Only</span>
+          <div className="flex items-baseline gap-1 mt-2">
             <span className={cn(
-              'font-serif text-4xl sm:text-5xl font-semibold tracking-tight',
+              'metric tracking-tight',
               lPct >= threshold ? 'text-ok' : lPct >= threshold - 5 ? 'text-warn' : 'text-risk'
             )}>
               {lPct.toFixed(1)}
             </span>
-            <span className="font-serif text-2xl font-semibold text-text-secondary">%</span>
+            <span className="font-heading text-2xl font-semibold text-text-secondary">%</span>
           </div>
           <p className="text-xs text-text-muted mt-2">
             {lAttended} / {lTotal} lectures attended
           </p>
         </div>
 
-        <div className="ledger-card p-6 text-center">
-          <span className="eyebrow text-[10px]">Labs Only</span>
-          <div className="flex items-baseline justify-center gap-1 mt-2">
+        <div className="text-left">
+          <span className="app-meta text-[10px]">Labs Only</span>
+          <div className="flex items-baseline gap-1 mt-2">
             <span className={cn(
-              'font-serif text-4xl sm:text-5xl font-semibold tracking-tight',
+              'metric tracking-tight',
               labPct >= threshold ? 'text-ok' : labPct >= threshold - 5 ? 'text-warn' : 'text-risk'
             )}>
               {labPct.toFixed(1)}
             </span>
-            <span className="font-serif text-2xl font-semibold text-text-secondary">%</span>
+            <span className="font-heading text-2xl font-semibold text-text-secondary">%</span>
           </div>
           <p className="text-xs text-text-muted mt-2">
             {labAttended} / {labTotal} lab sessions attended
@@ -207,11 +200,10 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="panel-pair">
         {/* Bar Chart: Lectures vs Labs */}
-        <div className="ledger-card p-6">
-          <span className="eyebrow">Comparison</span>
-          <h2 className="font-serif text-xl font-normal text-text-primary mt-1 mb-4">
+        <div className="app-panel p-5">
+          <h2 className="font-heading text-xl font-normal text-text-primary mt-1 mb-4">
             Lectures vs Labs by subject
           </h2>
           <div className="h-64">
@@ -249,9 +241,8 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Pie Chart: Distribution */}
-        <div className="ledger-card p-6">
-          <span className="eyebrow">Distribution</span>
-          <h2 className="font-serif text-xl font-normal text-text-primary mt-1 mb-4">
+        <div className="app-panel p-5">
+          <h2 className="font-heading text-xl font-normal text-text-primary mt-1 mb-4">
             Attended vs skipped ratio
           </h2>
           <div className="h-64">
@@ -285,11 +276,10 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Subject Comparison Line Chart */}
-        <div className="ledger-card p-6 lg:col-span-2">
+        <div className="app-panel p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <span className="eyebrow">Threshold Margin</span>
-              <h2 className="font-serif text-xl font-normal text-text-primary mt-1">
+              <h2 className="font-heading text-xl font-normal text-text-primary mt-1">
                 Distance to target threshold ({threshold}%)
               </h2>
             </div>
@@ -344,8 +334,7 @@ export default function AnalyticsPage() {
       {/* Detailed Subject Breakdown Cards */}
       <div>
         <div className="mb-4">
-          <span className="eyebrow">Detailed Breakdown</span>
-          <h2 className="font-serif text-xl sm:text-2xl font-normal text-text-primary mt-1">
+          <h2 className="font-heading text-xl sm:text-2xl font-normal text-text-primary mt-1">
             Subject-wise attendance breakdown
           </h2>
         </div>
@@ -360,11 +349,11 @@ export default function AnalyticsPage() {
               <Link
                 key={s.subjectId}
                 to={`/history?subjectId=${s.subjectId}`}
-                className="ledger-card p-5 block hover:border-border-strong transition-colors group"
+                className="app-panel p-5 block hover:border-border-strong transition-colors group"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-serif text-base font-medium text-text-primary group-hover:underline">
+                    <h3 className="font-heading text-base font-medium text-text-primary group-hover:underline">
                       {s.subjectName}
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">
@@ -377,7 +366,7 @@ export default function AnalyticsPage() {
                     ) : (
                       <TrendingDownIcon className="h-4 w-4 text-risk" />
                     )}
-                    <span className={cn('font-serif text-xl font-semibold tabular-nums', statusColor)}>
+                    <span className={cn('font-heading text-xl font-semibold tabular-nums', statusColor)}>
                       {s.combined.percentage.toFixed(1)}%
                     </span>
                     <ChevronRightIcon className="h-4 w-4 text-text-muted group-hover:translate-x-0.5 transition-transform ml-1" />
