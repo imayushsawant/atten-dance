@@ -67,6 +67,24 @@ export const INITIAL_TALLY: SubjectTally = {
   },
 };
 
+export type DemoEntry = Pick<AttendanceRecord, 'subjectId' | 'type' | 'status'>;
+
+export function logDemoEntries(tally: SubjectTally, entries: DemoEntry[]): SubjectTally {
+  const next = { ...tally };
+  for (const { subjectId, type, status } of entries) {
+    const subject = next[subjectId] ?? {
+      lecture: { attended: 0, total: 0 },
+      lab: { attended: 0, total: 0 },
+    };
+    const { attended, total } = subject[type];
+    next[subjectId] = {
+      ...subject,
+      [type]: { attended: attended + Number(status === 'attended'), total: total + 1 },
+    };
+  }
+  return next;
+}
+
 export const INITIAL_RECORDS: AttendanceRecord[] = [
   {
     id: 'rec-1',
