@@ -7,6 +7,7 @@ import {
   AlertTriangleIcon,
   BookOpenIcon,
   GraduationCapIcon,
+  CommunityIcon,
   DownloadIcon,
   ChevronRightIcon,
 } from '@/components/icons';
@@ -123,25 +124,32 @@ export default function Dashboard() {
           <p className="text-sm text-text-secondary mb-8 leading-relaxed">
             Because colleges make you dance for attendance. Set up your first semester to track sessions, forecast safe bunks, and preserve your attendance margin.
           </p>
-          <Link
-            to="/semesters/new"
-            className="app-button app-button-primary"
-          >
-            <GraduationCapIcon className="h-4 w-4" />
-            Create Your First Semester
-          </Link>
-          <div className="mt-6 flex flex-col items-center gap-1.5">
-            <span className="text-xs text-text-muted">or</span>
-            <button
-              onClick={() => setImportModalOpen(true)}
-              className="flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary transition-colors underline underline-offset-4"
-            >
-              <DownloadIcon className="h-3.5 w-3.5" />
-              Import semester with share code
-            </button>
-            <Link to="/community" className="app-button mt-3">Explore community semesters</Link>
-            <p className="text-xs text-text-secondary">Find a semester shared by a classmate.</p>
+          <div className="grid w-full max-w-72 gap-3">
+            <Link to="/semesters/new" className="app-button app-button-primary h-11">
+              <GraduationCapIcon aria-hidden="true" />
+              Create your first semester
+            </Link>
+            <div className="flex items-center gap-3 text-xs text-text-muted">
+              <span className="flex-1 border-t border-border-subtle" />
+              or
+              <span className="flex-1 border-t border-border-subtle" />
+            </div>
+            <Link to="/community" className="app-button h-11" aria-describedby="community-hint">
+              <CommunityIcon aria-hidden="true" />
+              Explore community semesters
+            </Link>
           </div>
+          <p id="community-hint" className="mt-2 text-xs text-text-secondary">
+            Find a semester shared by a classmate.
+          </p>
+          <button
+            type="button"
+            onClick={() => setImportModalOpen(true)}
+            className="mt-6 flex min-h-11 items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary underline underline-offset-4"
+          >
+            <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            Import semester with share code
+          </button>
         </div>
 
         {importModalOpen && (
