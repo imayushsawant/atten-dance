@@ -7,6 +7,7 @@ function SemesterCard({ item }: { item: CommunitySemester }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [copyId, setCopyId] = useState('');
+  const yearLabel = /^\d{4}$/.test(item.year) ? `Class of ${item.year}` : item.year;
 
   async function start() {
     setPending(true);
@@ -33,7 +34,7 @@ function SemesterCard({ item }: { item: CommunitySemester }) {
         <div>
           <p className="text-xs text-text-secondary">{item.college}</p>
           <h2 className="font-heading text-xl my-1">{item.name}</h2>
-          <p className="text-sm text-text-secondary">{item.department} · Year of study: {item.year}</p>
+          <p className="text-sm text-text-secondary">{item.department} · {yearLabel}</p>
         </div>
         <div className="sm:text-right sm:max-w-[35%]">
           <p className="text-xs text-text-muted">Created by</p>

@@ -6,7 +6,7 @@ import { useSession } from '@/lib/auth-client';
 const labels = {
   college: 'College name',
   department: 'Department',
-  year: 'Year of study',
+  year: 'Expected Graduation Year',
   name: 'Semester name',
 } as const;
 
@@ -21,6 +21,9 @@ export function ListingDialog({ semester, onClose, reminder }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = semester.listing;
+  const savedYear = current?.year ?? '';
+  const currentYear = new Date().getFullYear();
+  const graduationYears = Array.from({ length: 8 }, (_, index) => String(currentYear + index));
 
   async function save(form?: FormData) {
     setBusy(true);
@@ -55,8 +58,18 @@ export function ListingDialog({ semester, onClose, reminder }: Props) {
           {(Object.keys(labels) as Array<keyof typeof labels>).map(key => (
             <label className="grid gap-1 text-sm" key={key}>
               {labels[key]}
-              <input type="text" name={key} required maxLength={120} pattern=".*\S.*"
-                defaultValue={current?.[key] ?? (key === 'name' ? semester.name : '')} />
+              {key === 'year' ? (
+                <select name={key} required defaultValue={savedYear}>
+                  <option value="" disabled>Select a year</option>
+                  {savedYear && !graduationYears.includes(savedYear) && (
+                    <option value={savedYear}>{savedYear} (saved)</option>
+                  )}
+                  {graduationYears.map(year => <option key={year} value={year}>{year}</option>)}
+                </select>
+              ) : (
+                <input type="text" name={key} required maxLength={120} pattern=".*\S.*"
+                  defaultValue={current?.[key] ?? (key === 'name' ? semester.name : '')} />
+              )}
             </label>
           ))}
         </div>
