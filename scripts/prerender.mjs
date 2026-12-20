@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderPublicPages } from '../.prerender/entry-prerender.js';
+import { buildServiceWorker } from './build-service-worker.mjs';
 
 const template = await readFile('dist/index.html', 'utf8');
 const escape = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -13,7 +14,8 @@ const shell = template
   .replace(/<title>[^<]*<\/title>/, '<title>Atten-Dance</title>')
   .replace('</head>', '<meta name="robots" content="noindex, follow" /></head>');
 await writeFile('dist/app-shell.html', shell);
-for (const page of renderPublicPages()) {
+const publicPages = renderPublicPages();
+for (const page of publicPages) {
   let output = template.replace(root, () => '<div id="root">' + page.html + '</div>');
   if (page.path !== '/') {
     const url = 'https://canibunk.in' + page.path;
@@ -30,4 +32,5 @@ for (const page of renderPublicPages()) {
   }
   await writeFile(join('dist', page.path.slice(1), 'index.html'), output);
 }
+await buildServiceWorker(publicPages.map(page => page.path).filter(path => path !== '/'));
 await rm('.prerender', { recursive: true, force: true });
