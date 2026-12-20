@@ -85,11 +85,9 @@ Verify that the following dependencies are installed locally:
    ```
    Provide the required connection strings and secrets as described in the [Configuration](#configuration) section below.
 
-4. **Synchronize database schema:**
-   Push the schema definitions to your PostgreSQL instance:
+4. **Apply database migrations:**
    ```bash
-   npm run db:push
-   # or: pnpm run db:push
+   npm run db:migrate
    ```
 
 ---
@@ -117,9 +115,19 @@ npm run dev
 | `npm run dev:server` | Starts only the Express API server with automatic reload |
 | `npm run build` | Compiles and builds the frontend for production |
 | `npm run preview` | Serves the production build locally for verification |
-| `npm run db:push` | Applies Drizzle schema changes directly to the database |
+| `npm run db:generate` | Generates SQL migrations and snapshots in `migrations/` |
+| `npm run db:migrate` | Applies pending migrations to the configured PostgreSQL database |
+| `npm run db:push` | Applies schema changes directly to a disposable development database |
 | `npm run db:studio` | Launches the Drizzle Studio database administration UI |
 | `npm run lint` | Executes ESLint to check for syntax and style violations |
+
+### Production database migrations
+
+Vercel builds and prerenders the app, then runs `npm run db:migrate` as part of the production build. A failed migration fails that build and leaves the previous deployment serving traffic. Preview builds skip the database step. Keep Vercel's system environment variables available so the build can identify its environment.
+
+The migration runner uses the production `DATABASE_URL` by default. If that role cannot change the schema, set `MIGRATION_DATABASE_URL` in Vercel's Production environment to a direct or session pooler connection for the same database with permission to run DDL. The runner records applied migrations in `atten_dance_migrations.history`. It verifies the baseline before adopting a database created before migration tracking.
+
+When changing `server/db/schema.ts`, run `npm run db:generate -- --name describe_change` and commit the SQL, snapshots and journal together. Keep applied migrations unchanged. Each run applies pending migrations in a single PostgreSQL transaction. Use transaction-compatible SQL and keep changes compatible with the live application until the new deployment takes over. For a breaking change, add the new schema in one release and remove the old schema after the live application has stopped using it.
 
 ### Workflow Overview
 

@@ -8,6 +8,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: atten_dance_test
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d atten_dance_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,6 +28,18 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check that schema migrations are committed
+        run: |
+          npm run db:generate
+          if [ -n "$(git status --porcelain -- migrations)" ]; then
+            git status --short -- migrations
+            echo "Run npm run db:generate and commit the generated migration files."
+            exit 1
+          fi
       - run: npm test
-      - run: npm run build
+      - name: Build and apply migrations to an isolated database
+        run: npm run build:vercel
+        env:
+          VERCEL_ENV: production
+          MIGRATION_DATABASE_URL: postgresql://postgres:ci-test-only@localhost:5432/atten_dance_test?sslmode=disable
       - run: npm run test:seo
