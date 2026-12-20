@@ -1,8 +1,9 @@
+import { CommunityInvitation } from '@/components/community-invitation';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AnalyticsIcon, CalculatorIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon,
-  CloseIcon, DashboardIcon, HeartPulseIcon, HistoryIcon, LogoutIcon, MenuIcon,
+  CloseIcon, CommunityIcon, DashboardIcon, HeartPulseIcon, HistoryIcon, LogoutIcon, MenuIcon,
   MoonIcon, PenLineIcon, SemestersIcon, SettingsIcon, ShieldCheckIcon, SunIcon, TimeWindowIcon,
 } from '@/components/icons';
 import { Logo } from '@/components/logo';
@@ -22,6 +23,7 @@ const navigation = [
   { to: '/predictor', icon: CalculatorIcon, label: 'Predictor' },
   { to: '/time-window', icon: TimeWindowIcon, label: 'Time Window' },
   { to: '/semesters', icon: SemestersIcon, label: 'Semesters' },
+  { to: '/community', icon: CommunityIcon, label: 'Community' },
   { to: '/settings', icon: SettingsIcon, label: 'Settings' },
 ];
 
@@ -199,7 +201,7 @@ export default function AppShell() {
       </dialog>
 
       <main id="workspace-content" ref={mainRef} tabIndex={-1} className="workspace-main">
-        <div className="app-page workspace-content"><Outlet /></div>
+        <div className="app-page workspace-content"><Outlet /><CommunityInvitation /></div>
       </main>
       {signOutState !== 'idle' && <p className="app-toast workspace-toast" role="status">{signOutState === 'pending' ? 'Signing out…' : 'Could not sign out. Try again.'}</p>}
     </div>

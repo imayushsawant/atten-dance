@@ -139,6 +139,8 @@ export default function Dashboard() {
               <DownloadIcon className="h-3.5 w-3.5" />
               Import semester with share code
             </button>
+            <Link to="/community" className="app-button mt-3">Explore community semesters</Link>
+            <p className="text-xs text-text-secondary">Find a semester shared by a classmate.</p>
           </div>
         </div>
 

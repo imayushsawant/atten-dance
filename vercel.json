@@ -101,6 +101,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/community",
+      "destination": "/app-shell.html"
+    },
+    {
       "source": "/semesters",
       "destination": "/app-shell.html"
     },

@@ -15,6 +15,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 // ─── Types ───────────────────────────────────────────────
 export type CalculationMethod = 'total_sessions' | 'split_average';
 
+export type ListingFields = { name: string; college: string; department: string; year: string };
+export type Listing = ListingFields & Pick<Semester, 'threshold' | 'calculationMethod'> & {
+  id: string;
+  subjects: Pick<Subject, 'name' | 'hasLecture' | 'hasLab'>[];
+};
+export type CommunitySemester = Listing & { creator: string; mine: boolean };
+
 export type Semester = {
   id: string;
   name: string;
@@ -23,6 +30,8 @@ export type Semester = {
   calculationMethod: CalculationMethod;
   createdAt: string;
   subjects?: Subject[];
+  communityPrompt?: number;
+  listing?: Listing | null;
 };
 
 export type Subject = {
@@ -101,6 +110,12 @@ export type TargetResult = {
 
 export const api = {
   semesters: {
+    community: () => request<CommunitySemester[]>('/semesters/community'),
+    publish: (id: string, fields: ListingFields) =>
+      request(`/semesters/${id}/listing`, { method: 'PUT', body: JSON.stringify(fields) }),
+    unlist: (id: string) => request(`/semesters/${id}/listing`, { method: 'DELETE' }),
+    dismiss: (id: string, stage: 1 | 2) =>
+      request(`/semesters/${id}/prompt`, { method: 'PUT', body: JSON.stringify({ stage }) }),
     list: () => request<Semester[]>('/semesters'),
     getActive: () => request<(Semester & { subjects: Subject[] }) | null>('/semesters/active'),
     get: (id: string) => request<Semester & { subjects: Subject[] }>(`/semesters/${id}`),

@@ -453,6 +453,7 @@ export default function InputPage({
         orderIndex: dayRecords.length + index,
       }));
       await api.attendance.createBulk(payload);
+      window.dispatchEvent(new Event('attendance-saved'));
       await loadDayRecords(true);
       setJustSaved(true);
       setTimeout(() => setJustSaved(false), 2500);

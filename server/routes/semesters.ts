@@ -1,8 +1,64 @@
 import { Router } from 'express';
 import { randomUUID } from 'crypto';
+import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import * as queries from '../db/queries.js';
+import { db } from '../db/index.js';
+import { semesters, users } from '../db/schema.js';
 
 const router = Router();
+
+router.get('/community', async (req, res) => {
+  const rows = await db.select({
+    listing: semesters.listing,
+    creator: users.name,
+    mine: eq(semesters.userId, req.user!.id),
+  }).from(semesters).innerJoin(users, eq(users.id, semesters.userId))
+    .where(isNotNull(semesters.listing)).orderBy(desc(semesters.createdAt));
+  res.json(rows.map(({ listing, creator, mine }) => ({ ...listing, creator, mine })));
+});
+
+router.param('id', async (req, res, next, id) => {
+  const semester = await queries.getSemesterById(id);
+  if (semester?.userId !== req.user!.id) return res.status(404).json({ error: 'Semester not found' });
+  res.locals.semester = semester;
+  next();
+});
+
+router.put('/:id/prompt', async (req, res) => {
+  const stage = req.body?.stage;
+  if (stage !== 1 && stage !== 2) return res.status(400).json({ error: 'Invalid prompt stage' });
+  await db.update(semesters).set({ communityPrompt: sql`greatest(${semesters.communityPrompt}, ${stage})` })
+    .where(and(eq(semesters.id, req.params.id), eq(semesters.userId, req.user!.id)));
+  res.json({ ok: true });
+});
+
+router.put('/:id/listing', async (req, res) => {
+  const semester: typeof semesters.$inferSelect = res.locals.semester;
+  const fields = ['name', 'college', 'department', 'year'].map(key => {
+    const value = req.body?.[key];
+    return typeof value === 'string' ? value.trim() : '';
+  });
+  if (fields.some(value => !value || value.length > 120)) {
+    return res.status(400).json({ error: 'Enter 1–120 characters for each field.' });
+  }
+  const [name, college, department, year] = fields;
+  const subjects = (await queries.getSubjectsBySemester(semester.id))
+    .map(({ name, hasLecture, hasLab }) => ({ name, hasLecture, hasLab }));
+  if (!subjects.length || subjects.some(s => !s.name.trim() || !(s.hasLecture || s.hasLab))) {
+    return res.status(400).json({ error: 'Check your semester subjects before listing.' });
+  }
+  const listing = {
+    id: semester.listing?.id ?? randomUUID(), name, college, department, year, subjects,
+    threshold: semester.threshold, calculationMethod: semester.calculationMethod,
+  };
+  await queries.updateSemester(semester.id, { listing, communityPrompt: 2 });
+  res.json({ ok: true });
+});
+
+router.delete('/:id/listing', async (req, res) => {
+  await queries.updateSemester(req.params.id, { listing: null, communityPrompt: 2 });
+  res.json({ ok: true });
+});
 
 // GET /api/semesters — list all for current user
 router.get('/', async (req, res) => {
@@ -22,8 +78,7 @@ router.get('/active', async (req, res) => {
 
 // GET /api/semesters/:id — get one with subjects
 router.get('/:id', async (req, res) => {
-  const semester = await queries.getSemesterById(req.params.id);
-  if (!semester) return res.status(404).json({ error: 'Semester not found' });
+  const semester = res.locals.semester;
   const semSubjects = await queries.getSubjectsBySemester(semester.id);
   res.json({ ...semester, subjects: semSubjects });
 });
@@ -99,6 +154,9 @@ router.put('/:id/subjects', async (req, res) => {
   const newIds = subjectList.filter((s: { id?: string }) => s.id).map((s: { id: string }) => s.id);
   
   // Delete subjects not in new list
+  if (newIds.some((id: string) => !existingIds.includes(id))) {
+    return res.status(400).json({ error: 'Unknown subject' });
+  }
   const toDelete = existingIds.filter(id => !newIds.includes(id));
   for (const id of toDelete) {
     await queries.deleteSubject(id);
@@ -125,8 +183,7 @@ router.delete('/:id', async (req, res) => {
 
 // PUT /api/semesters/:id/share — get or generate a share code
 router.put('/:id/share', async (req, res) => {
-  let semester = await queries.getSemesterById(req.params.id);
-  if (!semester) return res.status(404).json({ error: 'Semester not found' });
+  let semester = res.locals.semester;
   
   if (!semester.shareCode) {
     const shareCode = Math.random().toString(36).substring(2, 8).toUpperCase();

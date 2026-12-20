@@ -29,7 +29,7 @@ export async function getActiveSemester(userId: string) {
 }
 
 export async function createSemester(data: NewSemester) {
-  const rows = await db.insert(semesters).values(data).returning();
+  const rows = await db.insert(semesters).values({ ...data, communityPrompt: 2 }).returning();
   return rows[0];
 }
 

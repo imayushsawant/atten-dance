@@ -1,4 +1,4 @@
-import { pgTable, text, integer, boolean, timestamp, index } from 'drizzle-orm/pg-core';
+import { jsonb, pgTable, text, integer, boolean, timestamp, index } from 'drizzle-orm/pg-core';
 
 // ─── BetterAuth Tables ───────────────────────────────────
 export const users = pgTable('users', {
@@ -62,6 +62,17 @@ export const semesters = pgTable('semesters', {
   calculationMethod: text('calculation_method', { enum: ['total_sessions', 'split_average'] })
     .notNull()
     .default('split_average'),
+  communityPrompt: integer('community_prompt').notNull().default(0),
+  listing: jsonb('listing').$type<{
+    id: string;
+    name: string;
+    college: string;
+    department: string;
+    year: string;
+    threshold: number;
+    calculationMethod: 'total_sessions' | 'split_average';
+    subjects: { name: string; hasLab: boolean; hasLecture: boolean }[];
+  }>(),
   shareCode: text('share_code').unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [

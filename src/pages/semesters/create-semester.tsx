@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import {
   PlusIcon,
   TrashIcon,
@@ -10,7 +10,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
 } from '@/components/icons';
-import type { CalculationMethod } from '@/lib/api';
+import type { CommunitySemester, CalculationMethod } from '@/lib/api';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -22,9 +22,10 @@ type SubjectInput = {
 
 export default function CreateSemester() {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [threshold, setThreshold] = useState(75);
-  const [calculationMethod, setCalculationMethod] = useState<CalculationMethod | null>(null);
+  const template: CommunitySemester | undefined = useLocation().state?.template;
+  const [name, setName] = useState(template?.name ?? '');
+  const [threshold, setThreshold] = useState(template?.threshold ?? 75);
+  const [calculationMethod, setCalculationMethod] = useState<CalculationMethod | null>(template?.calculationMethod ?? null);
   const [expandedMethod, setExpandedMethod] = useState<CalculationMethod | null>(null);
 
   function toggleExpand(method: CalculationMethod, e: React.MouseEvent) {
@@ -32,7 +33,7 @@ export default function CreateSemester() {
     setExpandedMethod(expandedMethod === method ? null : method);
   }
 
-  const [subjects, setSubjects] = useState<SubjectInput[]>([
+  const [subjects, setSubjects] = useState<SubjectInput[]>(template?.subjects ?? [
     { name: '', hasLecture: true, hasLab: false },
   ]);
   const [saving, setSaving] = useState(false);
@@ -94,7 +95,7 @@ export default function CreateSemester() {
         })),
       });
       await api.semesters.activate(created.id);
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create semester');
     } finally {
@@ -107,7 +108,7 @@ export default function CreateSemester() {
       {/* Header */}
       <div>
         <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
-          Create new semester
+          {template ? 'Customize your copy' : 'Create new semester'}
         </h1>
         <p className="text-xs text-text-secondary mt-1">
           Set up your subjects, weekly curriculum structure, and passing threshold.

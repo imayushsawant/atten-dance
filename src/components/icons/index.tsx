@@ -1,3 +1,4 @@
+import UserGroupIconData from '@hugeicons/core-free-icons/UserGroupIcon';
 import { forwardRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { IconSvgElement, HugeiconsProps } from '@hugeicons/react';
@@ -88,6 +89,7 @@ export const TimeWindowIcon = createIcon(CalendarClockIconData, 'TimeWindowIcon'
 export const ShieldCheckIcon = createIcon(ShieldCheckIconData, 'ShieldCheckIcon');
 export const AlertTriangleIcon = createIcon(Alert02IconData, 'AlertTriangleIcon');
 export const AlertCircleIcon = createIcon(AlertCircleIconData, 'AlertCircleIcon');
+export const CommunityIcon = createIcon(UserGroupIconData, 'CommunityIcon');
 export const SemestersIcon = createIcon(GraduationCapIconData, 'SemestersIcon');
 export const SettingsIcon = createIcon(Settings02IconData, 'SettingsIcon');
 

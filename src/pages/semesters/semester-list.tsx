@@ -1,3 +1,4 @@
+import { ListingDialog } from '@/components/community-invitation';
 import { useEffect, useState } from 'react';
 import { AppDialog } from '@/components/app-dialog';
 import { Link } from 'react-router';
@@ -17,6 +18,7 @@ import type { Semester } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 export default function SemesterList() {
+  const [listing, setListing] = useState<Semester | null>(null);
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [loading, setLoading] = useState(true);
   const [endConfirmId, setEndConfirmId] = useState<string | null>(null);
@@ -122,7 +124,10 @@ export default function SemesterList() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
-      {/* Header */}
+      {listing && <ListingDialog semester={listing} onClose={changed => {
+        setListing(null);
+        if (changed) void loadSemesters();
+      }} />}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl font-normal text-text-primary mt-1">
@@ -202,6 +207,9 @@ export default function SemesterList() {
                     <p className="text-xs text-text-muted mt-0.5">
                       Target Threshold: {sem.threshold}%
                     </p>
+                    <button className="mt-2 text-xs underline underline-offset-4" onClick={() => setListing(sem)}>
+                      {sem.listing ? 'Manage community listing' : 'List in community'}
+                    </button>
                   </div>
                 </div>
 

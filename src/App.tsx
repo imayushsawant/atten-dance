@@ -20,6 +20,7 @@ const HistoryPage = lazy(() => import('@/pages/history'));
 const PredictorPage = lazy(() => import('@/pages/predictor'));
 const TimeWindowPage = lazy(() => import('@/pages/time-window'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
+const Community = lazy(() => import('@/pages/community'));
 const SemesterList = lazy(() => import('@/pages/semesters/semester-list'));
 const CreateSemester = lazy(() => import('@/pages/semesters/create-semester'));
 const EditSemester = lazy(() => import('@/pages/semesters/edit-semester'));
@@ -193,6 +194,7 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="community" element={<Suspense fallback={<LoadingScreen />}><Community /></Suspense>} />
           <Route
             path="semesters"
             element={
