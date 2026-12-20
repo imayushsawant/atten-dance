@@ -640,21 +640,24 @@ export default function InputPage({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => markSectionAttended(type)}
-              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok-bg transition-colors"
+              aria-label="Mark all present"
+              className="attendance-touch flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok-bg transition-colors"
             >
               <CheckIcon className="h-3 w-3" />
               All
             </button>
             <button
               onClick={() => markSectionSkipped(type)}
-              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-risk hover:bg-risk-bg transition-colors"
+              aria-label="Mark all bunked"
+              className="attendance-touch flex min-h-7 items-center gap-1 rounded-[5px] border border-border-strong bg-card px-2.5 py-1 text-[11px] font-medium text-risk hover:bg-risk-bg transition-colors"
             >
               <CloseIcon className="h-3 w-3" />
               All
             </button>
             <button
               onClick={() => resetSection(type)}
-              className="flex min-h-7 items-center gap-1 rounded-[5px] border border-border-subtle bg-card px-2.5 py-1 text-[11px] font-medium text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
+              aria-label="Reset section"
+              className="attendance-touch flex min-h-7 items-center gap-1 rounded-[5px] border border-border-subtle bg-card px-2.5 py-1 text-[11px] font-medium text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
               title="Reset section"
             >
               <MinusIcon className="h-3 w-3" />
@@ -676,14 +679,15 @@ export default function InputPage({
             return (
               <div
                 key={entry.instanceId}
+                data-extra-session={canRemove || undefined}
                 className={cn(
-                  'flex items-center gap-3 px-4 py-3.5 transition-colors',
+                  'attendance-entry flex items-center gap-3 px-4 py-3.5 transition-colors',
                   entry.status === 'attended' && 'bg-ok-bg/30',
                   entry.status === 'skipped' && 'bg-risk-bg/30'
                 )}
               >
                 {/* Subject Name + Tags */}
-                <div className="flex-1 min-w-0 flex items-center gap-2">
+                <div className="attendance-subject flex-1 min-w-0 flex items-center gap-2">
                   <p className="text-sm font-medium text-text-primary truncate">
                     {entry.subjectName}
                   </p>
@@ -703,11 +707,11 @@ export default function InputPage({
                 </div>
 
                 {/* Status Toggles & Instance Controls */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="attendance-entry-actions flex items-center gap-1.5 shrink-0">
                   {canRemove && (
                     <button
                       onClick={() => removeInstance(entry.instanceId)}
-                      className="flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-risk-bg hover:text-risk transition-colors"
+                      className="attendance-touch-square flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-risk-bg hover:text-risk transition-colors"
                       title="Remove this extra session"
                     >
                       <MinusIcon className="h-3.5 w-3.5" />
@@ -715,7 +719,7 @@ export default function InputPage({
                   )}
                   <button
                     onClick={() => addInstance(entry.subjectId, entry.subjectName, entry.type)}
-                    className="flex h-8 w-8 items-center justify-center rounded-md bg-panel text-text-secondary hover:text-text-primary hover:border-border-strong border border-border-subtle transition-colors"
+                    className="attendance-touch-square flex h-8 w-8 items-center justify-center rounded-md bg-panel text-text-secondary hover:text-text-primary hover:border-border-strong border border-border-subtle transition-colors"
                     title={`Add another ${type}`}
                   >
                     <PlusIcon className="h-3.5 w-3.5" />
@@ -727,7 +731,7 @@ export default function InputPage({
                     aria-label="Present"
                     aria-pressed={entry.status === 'attended'}
                     className={cn(
-                      'flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
+                      'attendance-touch flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
                       entry.status === 'attended'
                         ? 'bg-ok-bg border-ok text-ok font-semibold'
                         : 'border-border-subtle bg-card text-text-secondary hover:bg-ok-bg/50 hover:text-ok'
@@ -743,7 +747,7 @@ export default function InputPage({
                     aria-label="Bunked"
                     aria-pressed={entry.status === 'skipped'}
                     className={cn(
-                      'flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
+                      'attendance-touch flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
                       entry.status === 'skipped'
                         ? 'bg-risk-bg border-risk text-risk font-semibold'
                         : 'border-border-subtle bg-card text-text-secondary hover:bg-risk-bg/50 hover:text-risk'
@@ -762,7 +766,7 @@ export default function InputPage({
   }
 
   return (
-    <div className={cn("max-w-3xl mx-auto space-y-6", hideHeader && "max-w-none")}>
+    <div className={cn("attendance-page max-w-3xl mx-auto space-y-6", hideHeader && "max-w-none")}>
       {/* Full screen click-away overlay for calendar */}
       {showCalendar && (
         <div
@@ -788,20 +792,20 @@ export default function InputPage({
         <button
           disabled={dateLocked}
           onClick={() => changeDate(format(subDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
+          className="attendance-touch-square flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
           title="Previous day"
         >
           <ChevronLeftIcon className="h-4 w-4" />
         </button>
 
-        <div className="relative flex-1 flex justify-center">
+        <div className="attendance-date-group relative flex-1 flex justify-center">
           <button
             id="attendance-date-trigger"
             disabled={dateLocked}
             aria-expanded={showCalendar}
             aria-controls="attendance-date-picker"
             onClick={() => setShowCalendar(!showCalendar)}
-            className="flex flex-col items-center cursor-pointer group px-4 py-1 rounded-lg hover:bg-panel transition-colors"
+            className="attendance-date-trigger attendance-touch flex flex-col items-center cursor-pointer group px-4 py-1 rounded-lg hover:bg-panel transition-colors"
           >
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted mb-0.5">
               {date === format(new Date(), 'yyyy-MM-dd') ? 'Today' : format(new Date(date + 'T00:00:00'), 'EEEE')}
@@ -809,7 +813,8 @@ export default function InputPage({
             <div className="flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-accent" />
               <span className="font-heading text-base font-medium text-text-primary group-hover:text-accent dark:group-hover:text-accent transition-colors">
-                {format(new Date(date + 'T00:00:00'), 'MMMM d, yyyy')}
+                <span className="attendance-date-long">{format(new Date(date + 'T00:00:00'), 'MMMM d, yyyy')}</span>
+                <span className="attendance-date-short">{format(new Date(date + 'T00:00:00'), 'MMM d, yyyy')}</span>
               </span>
             </div>
           </button>
@@ -818,7 +823,7 @@ export default function InputPage({
           <button
             onClick={(e) => { e.stopPropagation(); setShowNoteModal(true); }}
             className={cn(
-              'absolute right-0 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg transition-all',
+              'attendance-note-trigger attendance-touch-square absolute right-0 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg transition-all',
               note
                 ? 'text-warn bg-warn/15 border border-warn/30'
                 : 'text-text-muted hover:bg-panel hover:text-text-primary'
@@ -833,11 +838,11 @@ export default function InputPage({
 
           {/* Calendar Dropdown */}
           {showCalendar && (
-            <div id="attendance-date-picker" className="app-popover absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50">
+            <div id="attendance-date-picker" className="attendance-calendar app-popover absolute top-full mt-2 left-1/2 z-50">
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-border-subtle">
                 <button
                   onClick={() => setCalendarMonth(subMonths(calendarMonth, 1))}
-                  className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
+                  className="attendance-touch-square flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
                 >
                   <ChevronLeftIcon className="h-4 w-4" />
                 </button>
@@ -846,7 +851,7 @@ export default function InputPage({
                 </span>
                 <button
                   onClick={() => setCalendarMonth(addMonths(calendarMonth, 1))}
-                  className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
+                  className="attendance-touch-square flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-panel transition-colors"
                 >
                   <ChevronRightIcon className="h-4 w-4" />
                 </button>
@@ -858,7 +863,7 @@ export default function InputPage({
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1">
+              <div className="attendance-calendar-days grid grid-cols-7 gap-1">
                 {calendarDays.map(day => {
                   const dateStr = format(day, 'yyyy-MM-dd');
                   const inMonth = isSameMonth(day, calendarMonth);
@@ -877,7 +882,7 @@ export default function InputPage({
                         setCalendarMonth(day);
                       }}
                       className={cn(
-                        "flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors",
+                        "attendance-calendar-day flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors",
                         !inMonth && "opacity-25",
                         future && "opacity-20 cursor-not-allowed",
                         isSelected && "bg-primary text-on-primary font-semibold",
@@ -899,7 +904,7 @@ export default function InputPage({
           onClick={() => changeDate(format(addDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
           disabled={dateLocked || date === format(new Date(), 'yyyy-MM-dd')}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card transition-colors",
+            "attendance-touch-square flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card transition-colors",
             date === format(new Date(), 'yyyy-MM-dd')
               ? "opacity-30 cursor-not-allowed text-text-muted"
               : "text-text-secondary hover:bg-panel hover:text-text-primary"
@@ -949,7 +954,7 @@ export default function InputPage({
         {orderedMarkedEntries.length > 0 && (
           <button
             onClick={resetAll}
-            className="text-[11px] font-medium text-text-primary hover:underline ml-3 shrink-0"
+            className="attendance-touch text-[11px] font-medium text-text-primary hover:underline px-2 ml-3 shrink-0"
           >
             Reset All
           </button>
@@ -1056,7 +1061,7 @@ export default function InputPage({
                     onDrop={(e) => handleRecordDrop(e, index)}
                     onDragEnd={handleRecordDragEnd}
                     className={cn(
-                      'flex items-center gap-2.5 sm:gap-3 px-3 sm:px-5 py-3 transition-all select-none',
+                      'attendance-log flex items-center gap-2.5 sm:gap-3 px-3 sm:px-5 py-3 transition-all select-none',
                       isBeingDragged && 'opacity-40 bg-chip scale-[0.99]',
                       isOver && 'border-t-2 border-accent bg-panel/60',
                       record.status === 'attended' ? 'hover:bg-ok-bg/10' : 'hover:bg-risk-bg/10'
@@ -1094,7 +1099,7 @@ export default function InputPage({
                     </div>
 
                     {/* Subject info */}
-                    <div className="flex-1 min-w-0">
+                    <div className="attendance-log-subject flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium text-text-primary truncate">
                           {getSubjectName(record.subjectId)}
@@ -1111,11 +1116,11 @@ export default function InputPage({
                     </div>
 
                     {/* Up / Down reorder arrows */}
-                    <div className="flex items-center gap-0.5 shrink-0">
+                    <div className="attendance-log-actions flex items-center gap-0.5 shrink-0">
                       <button
                         disabled={index === 0 || dateLocked}
                         onClick={() => handleMoveRecord(index, 'up')}
-                        className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
+                        className="attendance-touch-square flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
                         title="Move earlier"
                       >
                         <ChevronUpIcon className="h-3.5 w-3.5" />
@@ -1123,22 +1128,22 @@ export default function InputPage({
                       <button
                         disabled={index === dayRecords.length - 1 || dateLocked}
                         onClick={() => handleMoveRecord(index, 'down')}
-                        className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
+                        className="attendance-touch-square flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
                         title="Move later"
                       >
                         <ChevronDownIcon className="h-3.5 w-3.5" />
                       </button>
-                    </div>
 
-                    {/* Delete button */}
-                    <button
-                      disabled={dateLocked}
-                      onClick={() => handleDeleteRecord(record.id)}
-                      className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-risk-bg hover:text-risk transition-colors shrink-0"
-                      title="Delete record"
-                    >
-                      <TrashIcon className="h-3.5 w-3.5" />
-                    </button>
+                      {/* Delete record */}
+                      <button
+                        disabled={dateLocked}
+                        onClick={() => handleDeleteRecord(record.id)}
+                        className="attendance-touch-square flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-risk-bg hover:text-risk transition-colors shrink-0"
+                        title="Delete record"
+                      >
+                        <TrashIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 );
               })}

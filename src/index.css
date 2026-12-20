@@ -518,3 +518,50 @@
 @media (max-width: 580px) {
   .table-toolbar .search-control { min-width: 0; }
 }
+
+.attendance-date-short { display: none; }
+.attendance-calendar { transform: translateX(-50%); }
+
+@media (max-width: 760px) {
+  :is(.workspace, .app-ui, .app-dialog, .pwa-update) :is(.app-button, .icon-button) {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  :is(.workspace, .app-ui, .app-dialog) .icon-button { width: 44px; flex-basis: 44px; }
+  :is(.app-page, .app-ui, .app-dialog)
+    :is(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="search"], select, textarea),
+  .app-field {
+    min-height: 44px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .workspace .attendance-page :is(.attendance-touch, .attendance-touch-square) {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  .workspace .attendance-page .attendance-touch-square { width: 44px; flex: 0 0 44px; }
+  .workspace .attendance-page .attendance-date-group { gap: 4px; min-width: 0; }
+  .workspace .attendance-page .attendance-date-trigger { flex: 1; min-width: 0; padding-inline: 2px; }
+  .workspace .attendance-page .attendance-note-trigger { position: static; translate: none; align-self: center; }
+  .workspace .attendance-page .attendance-date-long { display: none; }
+  .workspace .attendance-page .attendance-date-short { display: inline; white-space: nowrap; }
+  .workspace .attendance-page .attendance-calendar { padding: 12px; }
+  .workspace .attendance-page .attendance-calendar-days { gap: 0; }
+  .workspace .attendance-page .attendance-calendar-day { width: 100%; min-height: 44px; touch-action: manipulation; }
+  .workspace .attendance-page .attendance-subject p { white-space: normal; overflow-wrap: anywhere; }
+  .workspace .attendance-page .attendance-log { flex-wrap: wrap; }
+  .workspace .attendance-page .attendance-log-subject { flex: 1 1 100px; }
+  .workspace .attendance-page .attendance-log-actions { margin-inline-start: auto; }
+}
+
+@media (max-width: 420px) {
+  .workspace .attendance-page .attendance-entry[data-extra-session] { flex-wrap: wrap; gap: 6px; }
+  .workspace .attendance-page .attendance-entry[data-extra-session] .attendance-subject { flex-basis: 100%; }
+  .workspace .attendance-page .attendance-entry[data-extra-session] .attendance-entry-actions { margin-inline-start: auto; }
+}
+
+@media (max-width: 360px) {
+  .workspace .attendance-page .attendance-date-trigger svg { display: none; }
+}

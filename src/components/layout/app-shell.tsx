@@ -27,7 +27,19 @@ const navigation = [
   { to: '/settings', icon: SettingsIcon, label: 'Settings' },
 ];
 
-function WorkspaceNav({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+const mobileNavigation = [
+  { to: '/dashboard', icon: DashboardIcon, label: 'Home' },
+  { to: '/analytics', icon: AnalyticsIcon, label: 'Analytics' },
+  { to: '/input', icon: PenLineIcon, label: 'Log', accessibleLabel: 'Log attendance' },
+  { to: '/history', icon: HistoryIcon, label: 'History' },
+];
+const moreNavigation = navigation.filter(item => !mobileNavigation.some(tab => tab.to === item.to));
+
+function WorkspaceNav({ collapsed = false, onNavigate, items = navigation }: {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+  items?: typeof navigation;
+}) {
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
   const selectedTop = useRef<number | undefined>(undefined);
@@ -56,7 +68,7 @@ function WorkspaceNav({ collapsed = false, onNavigate }: { collapsed?: boolean; 
   return (
     <>
       <nav ref={navRef} className="workspace-navigation" aria-label="Workspace" onScroll={() => setTooltip(null)}>
-        {navigation.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -96,6 +108,7 @@ export default function AppShell() {
   const ThemeIcon = isDark ? SunIcon : MoonIcon;
   const CollapseIcon = collapsed ? ChevronRightIcon : ChevronLeftIcon;
   const collapseLabel = collapsed ? 'Expand navigation' : 'Collapse navigation';
+  const moreIsCurrent = moreNavigation.some(({ to }) => pathname === to || pathname.startsWith(to + '/'));
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
@@ -137,19 +150,7 @@ export default function AppShell() {
     <div className="workspace" data-collapsed={collapsed}>
       <a className="workspace-skip" href="#workspace-content">Skip to content</a>
       <header className="workspace-header">
-        <div className="workspace-identity">
-          <button
-            type="button"
-            className="icon-button icon-button-quiet workspace-open"
-            aria-label="Open navigation"
-            aria-expanded={drawerOpen}
-            aria-controls="workspace-drawer"
-            onClick={() => { drawerRef.current?.showModal(); setDrawerOpen(true); }}
-          >
-            <MenuIcon aria-hidden="true" />
-          </button>
-          <Link to="/dashboard" className="workspace-brand"><Logo />Atten-Dance</Link>
-        </div>
+        <Link to="/dashboard" className="workspace-brand"><Logo />Atten-Dance</Link>
         <div className="workspace-header-actions">
           {activeSemester && (
             <Link to="/semesters" className="status-badge workspace-semester" title={activeSemester.name}>
@@ -183,16 +184,16 @@ export default function AppShell() {
         ref={drawerRef}
         id="workspace-drawer"
         className="workspace-drawer"
-        aria-label="Navigation"
+        aria-labelledby="workspace-drawer-title"
         onClose={() => setDrawerOpen(false)}
         onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
       >
         <div className="workspace-drawer-body">
           <div className="workspace-drawer-header">
-            <Link to="/dashboard" className="workspace-brand" onClick={() => drawerRef.current?.close()}><Logo />Atten-Dance</Link>
-            <button type="button" className="icon-button icon-button-quiet" aria-label="Close navigation" onClick={() => drawerRef.current?.close()}><CloseIcon aria-hidden="true" /></button>
+            <h2 id="workspace-drawer-title">More</h2>
+            <button type="button" className="icon-button icon-button-quiet" aria-label="Close more tools" onClick={() => drawerRef.current?.close()}><CloseIcon aria-hidden="true" /></button>
           </div>
-          <WorkspaceNav onNavigate={() => drawerRef.current?.close()} />
+          <WorkspaceNav items={moreNavigation} onNavigate={() => drawerRef.current?.close()} />
           <div className="workspace-rail-footer">
             <AccountPanel onSignOut={handleSignOut} pending={signOutState === 'pending'} onNavigate={() => drawerRef.current?.close()} />
           </div>
@@ -203,6 +204,21 @@ export default function AppShell() {
       <main id="workspace-content" ref={mainRef} tabIndex={-1} className="workspace-main">
         <div className="app-page workspace-content"><Outlet /><CommunityInvitation /></div>
       </main>
+      <nav className="workspace-tab-bar" aria-label="Main navigation">
+        {mobileNavigation.map(({ to, icon: Icon, label, accessibleLabel }) => (
+          <NavLink key={to} to={to} end aria-label={accessibleLabel}
+            className="workspace-tab" data-primary={to === '/input' || undefined}>
+            <span className="workspace-tab-icon"><Icon aria-hidden="true" /></span>
+            <span>{label}</span>
+          </NavLink>
+        ))}
+        <button type="button" className="workspace-tab" aria-current={moreIsCurrent ? 'true' : undefined}
+          aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="workspace-drawer"
+          onClick={() => { drawerRef.current?.showModal(); setDrawerOpen(true); }}>
+          <span className="workspace-tab-icon"><MenuIcon aria-hidden="true" /></span>
+          <span>More</span>
+        </button>
+      </nav>
       {signOutState !== 'idle' && <p className="app-toast workspace-toast" role="status">{signOutState === 'pending' ? 'Signing out…' : 'Could not sign out. Try again.'}</p>}
     </div>
   );
