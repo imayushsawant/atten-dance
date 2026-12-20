@@ -1,7 +1,7 @@
 import { db } from './index.js';
 import { semesters, subjects, attendanceRecords, settings, notes } from './schema.js';
 import type { NewSemester, NewSubject, NewAttendanceRecord, NewNote } from './schema.js';
-import { eq, and, desc, asc } from 'drizzle-orm';
+import { eq, and, desc, asc, inArray } from 'drizzle-orm';
 
 // ════════════════════════════════════════════════════════════
 //  SEMESTERS
@@ -153,9 +153,29 @@ export async function createAttendanceRecord(data: Omit<NewAttendanceRecord, 'se
   return rows[0];
 }
 
-export async function createAttendanceRecords(data: Omit<NewAttendanceRecord, 'semesterId'>[]) {
+export async function createAttendanceRecords(userId: string, data: NewAttendanceRecord[]) {
   if (data.length === 0) return [];
-  return db.insert(attendanceRecords).values(data).returning();
+  return db.transaction(async tx => {
+    const subjectIds = [...new Set(data.map(record => record.subjectId))];
+    const owned = await tx.select({ id: subjects.id }).from(subjects)
+      .innerJoin(semesters, eq(semesters.id, subjects.semesterId))
+      .where(and(eq(semesters.userId, userId), inArray(subjects.id, subjectIds)));
+    if (owned.length !== subjectIds.length) return null;
+
+    await tx.insert(attendanceRecords).values(data).onConflictDoNothing({ target: attendanceRecords.id });
+    const saved = await tx.select().from(attendanceRecords)
+      .where(and(inArray(attendanceRecords.id, data.map(record => record.id)),
+        inArray(attendanceRecords.subjectId, subjectIds)));
+    const byId = new Map(saved.map(row => [row.id, row]));
+    return data.map(record => {
+      const row = byId.get(record.id);
+      if (!row || row.subjectId !== record.subjectId || row.type !== record.type ||
+          row.date !== record.date || row.status !== record.status) {
+        throw new Error('Attendance record ID conflicts with a different session');
+      }
+      return row;
+    });
+  });
 }
 
 export async function reorderAttendanceRecords(recordIds: string[]) {

@@ -12,7 +12,8 @@ import {
   ChevronUpIcon,
 } from '@/components/icons';
 import type { CalculationMethod } from '@/lib/api';
-import { api } from '@/lib/api';
+import { api, requestErrorMessage } from '@/lib/api';
+import { RequestError } from '@/components/request-error';
 import { cn } from '@/lib/utils';
 
 type SubjectInput = {
@@ -37,6 +38,7 @@ export default function EditSemester() {
 
   const [subjects, setSubjects] = useState<SubjectInput[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [modalError, setModalError] = useState('');
@@ -49,6 +51,8 @@ export default function EditSemester() {
   }, [id]);
 
   async function loadSemester(semesterId: string) {
+    setLoading(true);
+    setLoadError('');
     try {
       const [data, attendance] = await Promise.all([
         api.semesters.get(semesterId),
@@ -73,8 +77,8 @@ export default function EditSemester() {
         stats[r.subjectId][r.type as 'lecture' | 'lab']++;
       });
       setUsage(stats);
-    } catch {
-      setError('Failed to load semester data.');
+    } catch (error) {
+      setLoadError(requestErrorMessage(error, 'This semester is unavailable. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -152,7 +156,7 @@ export default function EditSemester() {
 
       navigate('/semesters');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save semester');
+      setError(requestErrorMessage(err, 'Could not save the semester. Your changes are still here.', true));
     } finally {
       setSaving(false);
     }
@@ -168,6 +172,10 @@ export default function EditSemester() {
         <div className="h-44 rounded-xl shimmer" />
       </div>
     );
+  }
+
+  if (loadError && id) {
+    return <RequestError title="Could not load the semester" message={loadError} onRetry={() => void loadSemester(id)} />;
   }
 
   return (
@@ -414,7 +422,7 @@ export default function EditSemester() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-risk/40 bg-risk-bg/20 p-3 text-xs text-risk">
+          <div role="alert" className="rounded-lg border border-risk/40 bg-risk-bg/20 p-3 text-xs text-risk">
             {error}
           </div>
         )}

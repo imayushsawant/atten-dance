@@ -31,7 +31,8 @@ import {
   StickyNoteIcon,
   GripVerticalIcon,
 } from '@/components/icons';
-import { api } from '@/lib/api';
+import { ApiError, api, requestErrorMessage } from '@/lib/api';
+import { RequestError } from '@/components/request-error';
 import type { Subject, AttendanceRecord, Note } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import NoteModal from '@/components/NoteModal';
@@ -75,6 +76,14 @@ export default function InputPage({
   const [loggedDates, setLoggedDates] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(!injectedSubjects);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [dayError, setDayError] = useState('');
+  const [dayRetry, setDayRetry] = useState(0);
+  const [loadedDate, setLoadedDate] = useState('');
+  const [calendarError, setCalendarError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [recordError, setRecordError] = useState<{ message: string; retry: () => void } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [noSemester, setNoSemester] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [showLogged, setShowLogged] = useState(false);
@@ -124,15 +133,32 @@ export default function InputPage({
       setEntries(buildEntries(injectedSubjects, forDate));
       return;
     }
-    loadActiveSemester();
   }, [injectedSubjects, injectedRecords, date]);
 
   useEffect(() => {
-    if (isDemo) return;
-    if (semesterId) {
-      loadDayRecords();
-    }
-  }, [semesterId, date, isDemo]);
+    if (!injectedSubjects) void loadActiveSemester();
+  }, [injectedSubjects]);
+
+  useEffect(() => {
+    if (isDemo || !semesterId) return;
+    let current = true;
+    api.attendance.getByDate(semesterId, date).then(records => {
+      if (!current) return;
+      setDayRecords(records);
+      setEntries(buildEntries(subjects, records));
+      setMarkedOrder([]);
+      setLoadedDate(date);
+      setLoggedDates(previous => {
+        const next = new Set(previous);
+        if (records.length) next.add(date);
+        else next.delete(date);
+        return next;
+      });
+    }).catch(error => {
+      if (current) setDayError(requestErrorMessage(error, 'Attendance for this day is unavailable. Please try again.'));
+    });
+    return () => { current = false; };
+  }, [semesterId, date, subjects, isDemo, dayRetry]);
 
   useEffect(() => {
     if (isDemo) return;
@@ -193,71 +219,45 @@ export default function InputPage({
   }
 
   async function loadActiveSemester() {
+    setLoading(true);
+    setLoadError('');
     try {
       const active = await api.semesters.getActive();
-      if (!active) {
-        setNoSemester(true);
-        setLoading(false);
-        return;
-      }
+      setNoSemester(!active);
+      if (!active) return;
+      setSubjects(active.subjects ?? []);
       setSemesterId(active.id);
-      setSubjects(active.subjects || []);
-      const allRecords = await api.attendance.getBySemester(active.id);
-      setLoggedDates(new Set(allRecords.map(r => r.date)));
-    } catch {
-      // ignore
+      void loadCalendar(active.id);
+    } catch (error) {
+      setLoadError(requestErrorMessage(error, 'Your active semester is unavailable. Please try again.'));
     } finally {
       setLoading(false);
     }
   }
 
-  async function loadDayRecords(preserveUnmarked = false) {
-    if (!semesterId) return;
+  async function loadCalendar(id: string) {
+    setCalendarError('');
     try {
-      const records = await api.attendance.getByDate(semesterId, date);
-      setDayRecords(records);
-
-      setEntries((prev) => {
-        if (preserveUnmarked) {
-          const loggedKeys = new Set(records.map(r => `${r.subjectId}-${r.type}`));
-          const remaining = prev.filter(p => p.status === null);
-          const existingKeys = new Set(remaining.map(e => `${e.subjectId}-${e.type}`));
-
-          for (const s of subjects) {
-            if (s.hasLecture && !loggedKeys.has(`${s.id}-lecture`) && !existingKeys.has(`${s.id}-lecture`)) {
-              remaining.push({
-                subjectId: s.id, subjectName: s.name, type: 'lecture',
-                status: null, instanceId: crypto.randomUUID(),
-              });
-            }
-            if (s.hasLab && !loggedKeys.has(`${s.id}-lab`) && !existingKeys.has(`${s.id}-lab`)) {
-              remaining.push({
-                subjectId: s.id, subjectName: s.name, type: 'lab',
-                status: null, instanceId: crypto.randomUUID(),
-              });
-            }
-          }
-          return remaining;
-        }
-
-        return buildEntries(subjects, records);
-      });
-
-      if (!preserveUnmarked) {
-        setMarkedOrder([]);
-      } else {
-        setMarkedOrder((prev) => prev.filter(id => entries.some(e => e.instanceId === id && e.status !== null)));
-      }
-
-      setLoggedDates(prev => {
-        const next = new Set(prev);
-        if (records.length > 0) next.add(date);
-        else next.delete(date);
-        return next;
-      });
-    } catch {
-      // ignore
+      const records = await api.attendance.getBySemester(id);
+      setLoggedDates(new Set(records.map(record => record.date)));
+    } catch (error) {
+      setCalendarError(requestErrorMessage(error, 'The calendar could not show which days have attendance.'));
     }
+  }
+
+  const changingRecords = saving || deleting || isReordering;
+  const dateLocked = changingRecords || !!saveError;
+  const dayReady = isDemo || loadedDate === date;
+
+  function changeDate(next: string) {
+    if (dateLocked || date === next) return;
+    if (!isDemo) {
+      setLoadedDate('');
+      setDayError('');
+      setRecordError(null);
+    }
+    setJustSaved(false);
+    setDate(next);
   }
 
   function setEntryStatus(instanceId: string, status: EntryStatus) {
@@ -398,7 +398,7 @@ export default function InputPage({
   }, [entries, markedOrder]);
 
   async function handleSubmit() {
-    if (orderedMarkedEntries.length === 0) return;
+    if (changingRecords || !dayReady || orderedMarkedEntries.length === 0) return;
 
     if (isDemo) {
       setSaving(true);
@@ -443,22 +443,30 @@ export default function InputPage({
     if (!semesterId) return;
     setSaving(true);
     setJustSaved(false);
+    setSaveError('');
+    setRecordError(null);
     try {
       const payload = orderedMarkedEntries.map((e, index) => ({
+        id: e.instanceId,
         subjectId: e.subjectId,
-        semesterId: semesterId!,
+        semesterId,
         type: e.type,
         status: e.status!,
         date,
         orderIndex: dayRecords.length + index,
       }));
-      await api.attendance.createBulk(payload);
+      const saved = await api.attendance.createBulk(payload);
+      const savedIds = new Set(payload.map(record => record.id));
+      setDayRecords(previous => [...previous.filter(record => !savedIds.has(record.id)),
+        ...saved.map(record => ({ ...record, semesterId }))]);
+      setLoggedDates(previous => new Set(previous).add(date));
+      setEntries(previous => previous.filter(entry => !savedIds.has(entry.instanceId)));
+      setMarkedOrder([]);
       window.dispatchEvent(new Event('attendance-saved'));
-      await loadDayRecords(true);
       setJustSaved(true);
       setTimeout(() => setJustSaved(false), 2500);
-    } catch {
-      // ignore
+    } catch (error) {
+      setSaveError(requestErrorMessage(error, 'We could not confirm your save. Your selections are still here.'));
     } finally {
       setSaving(false);
     }
@@ -472,21 +480,54 @@ export default function InputPage({
       }
       return;
     }
+    if (changingRecords || saveError) return;
+    setDeleting(true);
+    setRecordError(null);
     try {
-      await api.attendance.delete(id);
-      await loadDayRecords();
-    } catch {
-      // ignore
+      try {
+        await api.attendance.delete(id);
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
+      const remaining = dayRecords.filter(record => record.id !== id);
+      setDayRecords(remaining);
+      if (!remaining.length) {
+        setLoggedDates(previous => {
+          const next = new Set(previous);
+          next.delete(date);
+          return next;
+        });
+      }
+      setEntries(previous => {
+        const existing = new Set(previous.map(entry => entry.subjectId + '-' + entry.type));
+        return [...previous, ...buildEntries(subjects, remaining).filter(entry => !existing.has(entry.subjectId + '-' + entry.type))];
+      });
+    } catch (error) {
+      setRecordError({
+        message: requestErrorMessage(error, 'Could not delete the session. Please try again.'),
+        retry: () => void handleDeleteRecord(id),
+      });
+    } finally {
+      setDeleting(false);
     }
   }
 
   async function persistReorder(records: AttendanceRecord[]) {
+    if (changingRecords || saveError) return;
+    if (isDemo) {
+      setDayRecords(records);
+      return;
+    }
     setIsReordering(true);
+    setRecordError(null);
     try {
       await api.attendance.reorder(records.map((r) => r.id));
-    } catch (err) {
-      console.error('Failed to save record order', err);
-      await loadDayRecords();
+      setDayRecords(records);
+    } catch (error) {
+      setRecordError({
+        message: requestErrorMessage(error, 'Could not save the new order. Please try again.'),
+        retry: () => void persistReorder(records),
+      });
     } finally {
       setIsReordering(false);
     }
@@ -498,7 +539,6 @@ export default function InputPage({
     const reordered = [...dayRecords];
     const [moved] = reordered.splice(index, 1);
     reordered.splice(targetIndex, 0, moved);
-    setDayRecords(reordered);
     await persistReorder(reordered);
   }
 
@@ -526,7 +566,6 @@ export default function InputPage({
     const reordered = [...dayRecords];
     const [moved] = reordered.splice(draggedRecordIndex, 1);
     reordered.splice(targetIndex, 0, moved);
-    setDayRecords(reordered);
     setDraggedRecordIndex(null);
     setDragOverRecordIndex(null);
     await persistReorder(reordered);
@@ -553,6 +592,10 @@ export default function InputPage({
         <div className="h-48 rounded-xl shimmer" />
       </div>
     );
+  }
+
+  if (loadError) {
+    return <RequestError title="Could not load attendance" message={loadError} onRetry={loadActiveSemester} />;
   }
 
   if (noSemester) {
@@ -681,6 +724,8 @@ export default function InputPage({
                   {/* Present Button */}
                   <button
                     onClick={() => setEntryStatus(entry.instanceId, 'attended')}
+                    aria-label="Present"
+                    aria-pressed={entry.status === 'attended'}
                     className={cn(
                       'flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
                       entry.status === 'attended'
@@ -695,6 +740,8 @@ export default function InputPage({
                   {/* Bunked Button */}
                   <button
                     onClick={() => setEntryStatus(entry.instanceId, 'skipped')}
+                    aria-label="Bunked"
+                    aria-pressed={entry.status === 'skipped'}
                     className={cn(
                       'flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium border transition-colors',
                       entry.status === 'skipped'
@@ -739,7 +786,8 @@ export default function InputPage({
       {/* Date Navigator Card */}
       <div className="app-panel p-3 sm:p-4 flex items-center justify-between relative z-10">
         <button
-          onClick={() => setDate(format(subDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
+          disabled={dateLocked}
+          onClick={() => changeDate(format(subDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
           title="Previous day"
         >
@@ -749,6 +797,7 @@ export default function InputPage({
         <div className="relative flex-1 flex justify-center">
           <button
             id="attendance-date-trigger"
+            disabled={dateLocked}
             aria-expanded={showCalendar}
             aria-controls="attendance-date-picker"
             onClick={() => setShowCalendar(!showCalendar)}
@@ -821,9 +870,9 @@ export default function InputPage({
                   return (
                     <button
                       key={dateStr}
-                      disabled={future}
+                      disabled={future || dateLocked}
                       onClick={() => {
-                        setDate(dateStr);
+                        changeDate(dateStr);
                         setShowCalendar(false);
                         setCalendarMonth(day);
                       }}
@@ -847,8 +896,8 @@ export default function InputPage({
         </div>
 
         <button
-          onClick={() => setDate(format(addDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
-          disabled={date === format(new Date(), 'yyyy-MM-dd')}
+          onClick={() => changeDate(format(addDays(new Date(date + 'T00:00:00'), 1), 'yyyy-MM-dd'))}
+          disabled={dateLocked || date === format(new Date(), 'yyyy-MM-dd')}
           className={cn(
             "flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-card transition-colors",
             date === format(new Date(), 'yyyy-MM-dd')
@@ -887,6 +936,13 @@ export default function InputPage({
         </button>
       )}
 
+      {calendarError && semesterId && <RequestError title="Could not load calendar history" message={calendarError}
+        onRetry={() => void loadCalendar(semesterId)} />}
+      {dayError && <RequestError title="Could not load this day" message={dayError}
+        onRetry={() => { setDayError(''); setDayRetry(previous => previous + 1); }} />}
+      {!dayReady && !dayError && <p role="status" className="text-sm text-text-secondary">Loading sessions…</p>}
+      {dayReady && <>
+      <fieldset className="space-y-6 min-w-0" disabled={saving || !!saveError}>
       {/* Info Notice */}
       <div className="rounded-lg border border-border-subtle bg-panel/60 px-4 py-2.5 text-xs text-text-secondary flex items-center justify-between">
         <span>Only mark subjects that had classes. Unmarked items are treated as "No Class".</span>
@@ -914,13 +970,18 @@ export default function InputPage({
         <FlaskConicalIcon className="h-4 w-4" />
       )}
 
+      </fieldset>
+      {saveError && <RequestError title="Could not confirm your attendance save" message={saveError}
+        onRetry={handleSubmit} disabled={changingRecords} />}
+      {recordError && <RequestError title="Could not update attendance" message={recordError.message}
+        onRetry={recordError.retry} disabled={dateLocked} />}
       {justSaved && !isDemo && <p className="app-toast workspace-toast" role="status">Attendance saved.</p>}
 
       {/* Submit Button */}
-      {entries.length > 0 && (
+      {entries.length > 0 && !saveError && (
         <button
           onClick={handleSubmit}
-          disabled={saving || orderedMarkedEntries.length === 0}
+          disabled={changingRecords || orderedMarkedEntries.length === 0}
           className="app-button app-button-primary w-full"
         >
           {saving ? (
@@ -1052,7 +1113,7 @@ export default function InputPage({
                     {/* Up / Down reorder arrows */}
                     <div className="flex items-center gap-0.5 shrink-0">
                       <button
-                        disabled={index === 0 || isReordering}
+                        disabled={index === 0 || dateLocked}
                         onClick={() => handleMoveRecord(index, 'up')}
                         className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
                         title="Move earlier"
@@ -1060,7 +1121,7 @@ export default function InputPage({
                         <ChevronUpIcon className="h-3.5 w-3.5" />
                       </button>
                       <button
-                        disabled={index === dayRecords.length - 1 || isReordering}
+                        disabled={index === dayRecords.length - 1 || dateLocked}
                         onClick={() => handleMoveRecord(index, 'down')}
                         className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-panel hover:text-text-primary disabled:opacity-20 transition-colors"
                         title="Move later"
@@ -1071,6 +1132,7 @@ export default function InputPage({
 
                     {/* Delete button */}
                     <button
+                      disabled={dateLocked}
                       onClick={() => handleDeleteRecord(record.id)}
                       className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:bg-risk-bg hover:text-risk transition-colors shrink-0"
                       title="Delete record"
@@ -1084,6 +1146,8 @@ export default function InputPage({
           )}
         </div>
       )}
+
+      </>}
 
       {/* Note Modal */}
       <NoteModal

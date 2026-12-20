@@ -11,7 +11,7 @@ import {
   ChevronUpIcon,
 } from '@/components/icons';
 import type { CommunitySemester, CalculationMethod } from '@/lib/api';
-import { api } from '@/lib/api';
+import { api, requestErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 type SubjectInput = {
@@ -97,7 +97,7 @@ export default function CreateSemester() {
       await api.semesters.activate(created.id);
       navigate('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create semester');
+      setError(requestErrorMessage(err, 'Could not save the semester. Your setup is still here.', true));
     } finally {
       setSaving(false);
     }
@@ -350,7 +350,7 @@ export default function CreateSemester() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-risk/40 bg-risk-bg/20 p-3 text-xs text-risk">
+          <div role="alert" className="rounded-lg border border-risk/40 bg-risk-bg/20 p-3 text-xs text-risk">
             {error}
           </div>
         )}

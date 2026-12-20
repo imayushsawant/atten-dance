@@ -1,6 +1,7 @@
 import { ListingDialog } from '@/components/community-invitation';
 import { useEffect, useState } from 'react';
 import { AppDialog } from '@/components/app-dialog';
+import { RequestError } from '@/components/request-error';
 import { Link } from 'react-router';
 import {
   PlusIcon,
@@ -13,7 +14,7 @@ import {
   DownloadIcon,
   CopyIcon,
 } from '@/components/icons';
-import { api } from '@/lib/api';
+import { ApiError, api, requestErrorMessage } from '@/lib/api';
 import type { Semester } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +22,9 @@ export default function SemesterList() {
   const [listing, setListing] = useState<Semester | null>(null);
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState<{ message: string; retry: () => void } | null>(null);
+  const [actionPending, setActionPending] = useState(false);
   const [endConfirmId, setEndConfirmId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareCode, setShareCode] = useState<string | null>(null);
@@ -34,55 +38,68 @@ export default function SemesterList() {
     loadSemesters();
   }, []);
 
-  async function loadSemesters() {
+  async function loadSemesters(showLoading = true) {
+    if (showLoading) setLoading(true);
+    setLoadError('');
     try {
       const data = await api.semesters.list();
       setSemesters(data);
-    } catch {
-      // ignore
+    } catch (error) {
+      setLoadError(requestErrorMessage(error, 'The semester list is temporarily unavailable. Please try again.'));
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleActivate(id: string) {
+  async function runAction(action: () => Promise<void>, fallback: string) {
+    if (actionPending) return;
+    setActionPending(true);
+    setActionError(null);
     try {
-      await api.semesters.activate(id);
-      await loadSemesters();
-    } catch {
-      // ignore
+      await action();
+    } catch (error) {
+      setActionError({
+        message: requestErrorMessage(error, fallback),
+        retry: () => void runAction(action, fallback),
+      });
+    } finally {
+      setActionPending(false);
     }
+  }
+
+  function handleActivate(id: string) {
+    return runAction(async () => {
+      await api.semesters.activate(id);
+      await loadSemesters(false);
+    }, 'Could not activate the semester. Please try again.');
   }
 
   async function handleDeactivate(id: string) {
-    try {
+    setEndConfirmId(null);
+    await runAction(async () => {
       await api.semesters.deactivate(id);
-      await loadSemesters();
-    } catch {
-      // ignore
-    } finally {
-      setEndConfirmId(null);
-    }
+      await loadSemesters(false);
+    }, 'Could not end the semester. Please try again.');
   }
 
   async function handleDelete(id: string) {
-    try {
-      await api.semesters.delete(id);
-      await loadSemesters();
-    } catch {
-      // ignore
-    } finally {
-      setDeleteConfirmId(null);
-    }
+    setDeleteConfirmId(null);
+    await runAction(async () => {
+      try {
+        await api.semesters.delete(id);
+      } catch (error) {
+        // A retry can find that the first request already deleted the semester.
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
+      await loadSemesters(false);
+    }, 'Could not delete the semester. Please try again.');
   }
 
-  async function handleShare(id: string) {
-    try {
+  function handleShare(id: string) {
+    return runAction(async () => {
       const res = await api.semesters.share(id);
       setShareCode(res.shareCode);
-    } catch {
-      // ignore
-    }
+    }, 'Could not get the share code. Please try again.');
   }
 
   function closeImport() {
@@ -100,9 +117,9 @@ export default function SemesterList() {
       await api.semesters.import(importCode.trim());
       setImportModalOpen(false);
       setImportCode('');
-      await loadSemesters();
-    } catch (err: any) {
-      setImportError(err.message || 'Failed to import semester');
+      await loadSemesters(false);
+    } catch (error) {
+      setImportError(requestErrorMessage(error, 'Could not import the semester. Please try again.', true));
     } finally {
       setImporting(false);
     }
@@ -155,7 +172,11 @@ export default function SemesterList() {
         </div>
       </div>
 
-      {semesters.length === 0 ? (
+      {actionError && <RequestError title="Semester action failed" message={actionError.message}
+        onRetry={actionError.retry} disabled={actionPending} />}
+      {loadError && <RequestError title="Could not load semesters" message={loadError}
+        onRetry={() => void loadSemesters()} />}
+      {loadError && semesters.length === 0 ? null : semesters.length === 0 ? (
         <div className="app-panel p-12 text-center">
           <GraduationCapIcon className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-60" />
           <h2 className="font-heading text-xl font-normal text-text-primary mb-1">No semesters enrolled</h2>
@@ -217,6 +238,7 @@ export default function SemesterList() {
                 <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
                   <button
                     onClick={() => handleShare(sem.id)}
+                    disabled={actionPending}
                     className="flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-card px-2.5 text-xs font-medium text-text-secondary hover:bg-panel hover:text-text-primary transition-colors"
                     title="Share semester"
                   >
@@ -243,6 +265,7 @@ export default function SemesterList() {
                   ) : (
                     <button
                       onClick={() => handleActivate(sem.id)}
+                      disabled={actionPending}
                       className="flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-card px-2.5 text-xs font-medium text-text-secondary hover:bg-ok-bg hover:text-ok transition-colors"
                     >
                       <CheckIcon className="h-3.5 w-3.5" />

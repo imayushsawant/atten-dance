@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppDialog } from '@/components/app-dialog';
+import { RequestError } from '@/components/request-error';
 import { Link, useNavigate } from 'react-router';
 import {
   PenLineIcon,
@@ -22,7 +23,7 @@ import {
   CartesianGrid,
   ReferenceLine,
 } from 'recharts';
-import { api } from '@/lib/api';
+import { api, requestErrorMessage } from '@/lib/api';
 import type { Analytics } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
@@ -43,6 +44,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [noSemester, setNoSemester] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importCode, setImportCode] = useState('');
@@ -50,17 +52,18 @@ export default function Dashboard() {
   const [importing, setImporting] = useState(false);
 
   async function loadData() {
+    setLoading(true);
+    setLoadError('');
     try {
       const active = await api.semesters.getActive();
+      setNoSemester(!active);
       if (!active) {
-        setNoSemester(true);
-        setLoading(false);
         return;
       }
       const data = await api.analytics.get(active.id);
       setAnalytics(data);
-    } catch {
-      // ignore
+    } catch (error) {
+      setLoadError(requestErrorMessage(error, 'Your dashboard data is temporarily unavailable. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -86,8 +89,8 @@ export default function Dashboard() {
       setImportModalOpen(false);
       setImportCode('');
       navigate('/semesters');
-    } catch (err: any) {
-      setImportError(err.message || 'Failed to import semester');
+    } catch (error) {
+      setImportError(requestErrorMessage(error, 'Could not import the semester. Please try again.', true));
     } finally {
       setImporting(false);
     }
@@ -109,6 +112,10 @@ export default function Dashboard() {
         <div className="h-80 rounded-xl shimmer" />
       </div>
     );
+  }
+
+  if (loadError) {
+    return <RequestError title="Could not load your dashboard" message={loadError} onRetry={loadData} />;
   }
 
   if (noSemester) {

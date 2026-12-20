@@ -1,5 +1,27 @@
 const API_BASE = '/api';
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export function requestErrorMessage(error: unknown, fallback: string, showValidation = false) {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return "You're offline. Reconnect and try again.";
+  }
+  if (error instanceof TypeError) return "Couldn't connect to Atten-Dance. Check your connection and try again.";
+  if (error instanceof ApiError && error.status === 401) return 'Your session has expired. Sign in and try again.';
+  if (showValidation && error instanceof ApiError && error.status >= 400 && error.status < 500) {
+    return error.message;
+  }
+  return fallback;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -7,7 +29,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(error.error || `HTTP ${res.status}`);
+    throw new ApiError(error.error || `HTTP ${res.status}`, res.status);
   }
   return res.json();
 }
@@ -144,7 +166,7 @@ export const api = {
       request<AttendanceRecord[]>(`/attendance/${semesterId}/date/${date}`),
     create: (data: { subjectId: string; semesterId: string; type: string; status: string; date: string; orderIndex?: number }) =>
       request<AttendanceRecord>('/attendance', { method: 'POST', body: JSON.stringify(data) }),
-    createBulk: (records: { subjectId: string; semesterId: string; type: string; status: string; date: string; orderIndex?: number }[]) =>
+    createBulk: (records: { id?: string; subjectId: string; semesterId: string; type: string; status: string; date: string; orderIndex?: number }[]) =>
       request<AttendanceRecord[]>('/attendance/bulk', { method: 'POST', body: JSON.stringify({ records }) }),
     reorder: (recordIds: string[]) =>
       request<AttendanceRecord[]>('/attendance/reorder', { method: 'PUT', body: JSON.stringify({ recordIds }) }),

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import * as queries from '../db/queries.js';
+import type { NewAttendanceRecord } from '../db/schema.js';
 
 const router = Router();
 
@@ -53,9 +54,17 @@ router.post('/bulk', async (req, res) => {
     return res.status(400).json({ error: 'Records array required' });
   }
 
-  const created = await queries.createAttendanceRecords(
-    records.map((r: { subjectId: string; type: string; status: string; date: string; orderIndex?: number }, idx: number) => ({
-      id: randomUUID(),
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (records.some(r => !r || typeof r.subjectId !== 'string' ||
+      (r.type !== 'lecture' && r.type !== 'lab') ||
+      (r.status !== 'attended' && r.status !== 'skipped') ||
+      typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
+      (r.id !== undefined && (typeof r.id !== 'string' || !uuid.test(r.id))))) {
+    return res.status(400).json({ error: 'Invalid attendance record' });
+  }
+  const created = await queries.createAttendanceRecords(req.user!.id,
+    records.map((r: Omit<NewAttendanceRecord, 'id'> & { id?: string }, idx: number) => ({
+      id: r.id?.toLowerCase() ?? randomUUID(),
       subjectId: r.subjectId,
       type: r.type as 'lecture' | 'lab',
       status: r.status as 'attended' | 'skipped',
@@ -64,6 +73,7 @@ router.post('/bulk', async (req, res) => {
     }))
   );
 
+  if (!created) return res.status(404).json({ error: 'One or more subjects could not be found' });
   res.status(201).json(created);
 });
 
