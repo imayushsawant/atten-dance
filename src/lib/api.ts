@@ -37,12 +37,28 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 // ─── Types ───────────────────────────────────────────────
 export type CalculationMethod = 'total_sessions' | 'split_average';
 
-export type ListingFields = { name: string; college: string; department: string; year: string };
-export type Listing = ListingFields & Pick<Semester, 'threshold' | 'calculationMethod'> & {
+export type ClassDetails = { college: string; department: string; year: string; semesterNumber: number };
+export type ListingFields = ClassDetails & { name: string };
+export type Listing = Omit<ListingFields, 'semesterNumber'> & Pick<Semester, 'threshold' | 'calculationMethod'> & {
   id: string;
+  semesterNumber?: number;
   subjects: Pick<Subject, 'name' | 'hasLecture' | 'hasLab'>[];
 };
 export type CommunitySemester = Listing & { creator: string; mine: boolean };
+export type ListingCandidate = Pick<Listing, 'id' | 'name' | 'college' | 'department' | 'year'>;
+type Publication = { kind: 'published' | 'matched'; listingId: string }
+  | { kind: 'review'; candidates: ListingCandidate[] };
+
+export function communityListingPath(id: string) {
+  return `/community?listing=${encodeURIComponent(id)}`;
+}
+
+export function classDetailsFromForm(form: FormData): ClassDetails {
+  return {
+    college: String(form.get('college') ?? ''), department: String(form.get('department') ?? ''),
+    year: String(form.get('year') ?? ''), semesterNumber: Number(form.get('semesterNumber')),
+  };
+}
 
 export type Semester = {
   id: string;
@@ -52,8 +68,8 @@ export type Semester = {
   calculationMethod: CalculationMethod;
   createdAt: string;
   subjects?: Subject[];
-  communityPrompt?: number;
   listing?: Listing | null;
+  community?: { classDetails: ClassDetails | null; listingId: string | null };
 };
 
 export type Subject = {
@@ -133,15 +149,17 @@ export type TargetResult = {
 export const api = {
   semesters: {
     community: () => request<CommunitySemester[]>('/semesters/community'),
-    publish: (id: string, fields: ListingFields) =>
-      request(`/semesters/${id}/listing`, { method: 'PUT', body: JSON.stringify(fields) }),
+    publish: (id: string, fields: ListingFields & { existingListingId?: string; confirmNew?: boolean }) =>
+      request<Publication>(`/semesters/${id}/listing`, { method: 'PUT', body: JSON.stringify(fields) }),
     unlist: (id: string) => request(`/semesters/${id}/listing`, { method: 'DELETE' }),
-    dismiss: (id: string, stage: 1 | 2) =>
-      request(`/semesters/${id}/prompt`, { method: 'PUT', body: JSON.stringify({ stage }) }),
+    claimCommunityPrompt: (attendanceSaved = false) =>
+      request<{ kind: 'initial' | 'reminder'; semester: Semester } | null>('/semesters/community/prompt',
+        { method: 'POST', body: JSON.stringify({ attendanceSaved }) }),
     list: () => request<Semester[]>('/semesters'),
     getActive: () => request<(Semester & { subjects: Subject[] }) | null>('/semesters/active'),
     get: (id: string) => request<Semester & { subjects: Subject[] }>(`/semesters/${id}`),
-    create: (data: { name: string; subjects: { name: string; hasLecture: boolean; hasLab: boolean }[]; threshold?: number; calculationMethod?: CalculationMethod }) =>
+    create: (data: { name: string; subjects: Pick<Subject, 'name' | 'hasLecture' | 'hasLab'>[]; threshold?: number;
+      calculationMethod?: CalculationMethod; classDetails?: ClassDetails; sourceListingId?: string }) =>
       request<Semester & { subjects: Subject[] }>('/semesters', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: string, data: { name?: string; threshold?: number; calculationMethod?: CalculationMethod }) =>
       request<Semester>(`/semesters/${id}`, { method: 'PUT', body: JSON.stringify(data) }),

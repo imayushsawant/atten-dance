@@ -2,19 +2,29 @@ import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import * as queries from '../db/queries.js';
+import { claimCommunityPrompt, createPersonalSemester, listSemestersWithCommunity, publishSemester, unlistSemester } from '../db/community.js';
 import { db } from '../db/index.js';
-import { semesters, users } from '../db/schema.js';
+import { semesterCommunities, semesters, users } from '../db/schema.js';
+import { readClassDetails } from '../lib/community-semester.js';
 
 const router = Router();
 
 router.get('/community', async (req, res) => {
   const rows = await db.select({
     listing: semesters.listing,
+    classDetails: semesterCommunities.classDetails,
     creator: users.name,
     mine: eq(semesters.userId, req.user!.id),
   }).from(semesters).innerJoin(users, eq(users.id, semesters.userId))
+    .leftJoin(semesterCommunities, eq(semesterCommunities.id, semesters.communityId))
     .where(isNotNull(semesters.listing)).orderBy(desc(semesters.createdAt));
-  res.json(rows.map(({ listing, creator, mine }) => ({ ...listing, creator, mine })));
+  res.json(rows.map(({ listing, classDetails, creator, mine }) => ({
+    ...listing, semesterNumber: classDetails?.semesterNumber ?? listing?.semesterNumber, creator, mine,
+  })));
+});
+
+router.post('/community/prompt', async (req, res) => {
+  res.json(await claimCommunityPrompt(req.user!.id, req.body?.attendanceSaved === true));
 });
 
 router.param('id', async (req, res, next, id) => {
@@ -33,36 +43,27 @@ router.put('/:id/prompt', async (req, res) => {
 });
 
 router.put('/:id/listing', async (req, res) => {
-  const semester: typeof semesters.$inferSelect = res.locals.semester;
-  const fields = ['name', 'college', 'department', 'year'].map(key => {
-    const value = req.body?.[key];
-    return typeof value === 'string' ? value.trim() : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const details = readClassDetails(req.body);
+  if (!name || name.length > 120 || !details) {
+    return res.status(400).json({ error: 'Enter a semester name, college or campus, department, graduation year, and official semester number.' });
+  }
+  const result = await publishSemester(req.user!.id, req.params.id, name, details, {
+    existingListingId: typeof req.body.existingListingId === 'string' ? req.body.existingListingId : undefined,
+    confirmNew: req.body.confirmNew === true,
   });
-  if (fields.some(value => !value || value.length > 120)) {
-    return res.status(400).json({ error: 'Enter 1–120 characters for each field.' });
-  }
-  const [name, college, department, year] = fields;
-  const subjects = (await queries.getSubjectsBySemester(semester.id))
-    .map(({ name, hasLecture, hasLab }) => ({ name, hasLecture, hasLab }));
-  if (!subjects.length || subjects.some(s => !s.name.trim() || !(s.hasLecture || s.hasLab))) {
-    return res.status(400).json({ error: 'Check your semester subjects before listing.' });
-  }
-  const listing = {
-    id: semester.listing?.id ?? randomUUID(), name, college, department, year, subjects,
-    threshold: semester.threshold, calculationMethod: semester.calculationMethod,
-  };
-  await queries.updateSemester(semester.id, { listing, communityPrompt: 2 });
-  res.json({ ok: true });
+  if (result.kind === 'error') return res.status(400).json({ error: result.message });
+  res.json(result);
 });
 
 router.delete('/:id/listing', async (req, res) => {
-  await queries.updateSemester(req.params.id, { listing: null, communityPrompt: 2 });
+  await unlistSemester(req.user!.id, req.params.id);
   res.json({ ok: true });
 });
 
 // GET /api/semesters — list all for current user
 router.get('/', async (req, res) => {
-  const data = await queries.getAllSemesters(req.user!.id);
+  const data = await listSemestersWithCommunity(req.user!.id);
   res.json(data);
 });
 
@@ -85,38 +86,23 @@ router.get('/:id', async (req, res) => {
 
 // POST /api/semesters — create with subjects
 router.post('/', async (req, res) => {
-  const { name, subjects: subjectList, threshold, calculationMethod } = req.body;
+  const { name, subjects: subjectList, threshold, calculationMethod, sourceListingId } = req.body;
   if (!name || !subjectList || !Array.isArray(subjectList)) {
     return res.status(400).json({ error: 'Name and subjects array required' });
   }
-
-  const semesterId = randomUUID();
-  const semester = await queries.createSemester({
-    id: semesterId,
-    userId: req.user!.id,
-    name,
-    threshold: threshold ?? 75,
-    calculationMethod: calculationMethod ?? 'total_sessions',
-    isActive: false,
-  });
-
-  const createdSubjects = await queries.createSubjects(
-    subjectList.map((s: { name: string; hasLecture: boolean; hasLab: boolean }) => ({
-      id: randomUUID(),
-      semesterId,
-      name: s.name,
-      hasLecture: s.hasLecture ?? true,
-      hasLab: s.hasLab ?? false,
-    }))
-  );
-
-  // If this is the first semester, make it active
-  const allSemesters = await queries.getAllSemesters(req.user!.id);
-  if (allSemesters.length === 1) {
-    await queries.setActiveSemester(req.user!.id, semesterId);
+  const details = readClassDetails(req.body.classDetails);
+  if (req.body.classDetails != null && !details) {
+    return res.status(400).json({ error: 'Check your class details.' });
   }
-
-  res.status(201).json({ ...semester, subjects: createdSubjects });
+  if (sourceListingId !== undefined && (typeof sourceListingId !== 'string' || !sourceListingId)) {
+    return res.status(400).json({ error: 'Invalid community listing.' });
+  }
+  const semester = await createPersonalSemester(req.user!.id, {
+    name, threshold: threshold ?? 75, calculationMethod: calculationMethod ?? 'total_sessions',
+    subjects: subjectList, classDetails: details ?? undefined, sourceListingId,
+  });
+  if (!semester) return res.status(404).json({ error: 'This community listing is no longer available.' });
+  res.status(201).json(semester);
 });
 
 // PUT /api/semesters/:id — update semester name/threshold
@@ -196,34 +182,10 @@ router.put('/:id/share', async (req, res) => {
 // POST /api/semesters/import — import a semester using a share code
 router.post('/import', async (req, res) => {
   const { shareCode } = req.body;
-  if (!shareCode) return res.status(400).json({ error: 'shareCode is required' });
-
-  const originalSemester = await queries.getSemesterByShareCode(shareCode);
-  if (!originalSemester) return res.status(404).json({ error: 'Invalid share code' });
-
-  const originalSubjects = await queries.getSubjectsBySemester(originalSemester.id);
-
-  const semesterId = randomUUID();
-  const newSemester = await queries.createSemester({
-    id: semesterId,
-    userId: req.user!.id,
-    name: originalSemester.name,
-    threshold: originalSemester.threshold,
-    calculationMethod: originalSemester.calculationMethod,
-    isActive: false,
-  });
-
-  const createdSubjects = await queries.createSubjects(
-    originalSubjects.map(s => ({
-      id: randomUUID(),
-      semesterId,
-      name: s.name,
-      hasLecture: s.hasLecture,
-      hasLab: s.hasLab,
-    }))
-  );
-
-  res.status(201).json({ ...newSemester, subjects: createdSubjects });
+  if (typeof shareCode !== 'string' || !shareCode.trim()) return res.status(400).json({ error: 'shareCode is required' });
+  const semester = await createPersonalSemester(req.user!.id, { shareCode: shareCode.trim().toUpperCase() });
+  if (!semester) return res.status(404).json({ error: 'Invalid share code' });
+  res.status(201).json(semester);
 });
 
 export default router;

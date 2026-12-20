@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api, type CommunitySemester } from '@/lib/api';
 
 function SemesterCard({ item }: { item: CommunitySemester }) {
@@ -16,7 +16,7 @@ function SemesterCard({ item }: { item: CommunitySemester }) {
       const { name, threshold, calculationMethod, subjects } = item;
       let id = copyId;
       if (!id) {
-        const copy = await api.semesters.create({ name, threshold, calculationMethod, subjects });
+        const copy = await api.semesters.create({ name, threshold, calculationMethod, subjects, sourceListingId: item.id });
         id = copy.id;
         setCopyId(id);
       }
@@ -34,7 +34,9 @@ function SemesterCard({ item }: { item: CommunitySemester }) {
         <div>
           <p className="text-xs text-text-secondary">{item.college}</p>
           <h2 className="font-heading text-xl my-1">{item.name}</h2>
-          <p className="text-sm text-text-secondary">{item.department} · {yearLabel}</p>
+          <p className="text-sm text-text-secondary">{item.department} · {yearLabel}
+            {item.semesterNumber && ` · Semester ${item.semesterNumber}`}
+          </p>
         </div>
         <div className="sm:text-right sm:max-w-[35%]">
           <p className="text-xs text-text-muted">Created by</p>
@@ -75,6 +77,8 @@ function SemesterCard({ item }: { item: CommunitySemester }) {
 }
 
 export default function Community() {
+  const [params] = useSearchParams();
+  const listing = params.get('listing');
   const [items, setItems] = useState<CommunitySemester[]>();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -88,7 +92,8 @@ export default function Community() {
 
   const terms = query.trim().toLowerCase().split(/\s+/);
   const matches = items?.filter(item => {
-    const text = [item.name, item.college, item.department, item.year, item.creator,
+    if (listing) return item.id === listing;
+    const text = [item.name, item.college, item.department, item.year, item.creator, item.semesterNumber,
       ...item.subjects.map(s => s.name)].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
@@ -99,12 +104,14 @@ export default function Community() {
         <h1 className="font-heading text-3xl">Community semesters</h1>
         <p className="text-sm mt-1 text-text-secondary">Find your class and preview the subjects before starting your own copy.</p>
       </header>
-      <input type="search" className="app-field w-full" aria-label="Search community semesters"
+      {listing ? <Link to="/community" className="text-sm underline">Browse all community semesters</Link>
+        : <input type="search" className="app-field w-full" aria-label="Search community semesters"
         placeholder="Search college, department, semester or subject" value={query}
-        onChange={event => setQuery(event.target.value)} />
+        onChange={event => setQuery(event.target.value)} />}
       {failed ? <p role="alert">Couldn’t load semesters. <button className="underline" onClick={() => window.location.reload()}>Try again</button></p>
         : !matches ? <p role="status">Loading semesters…</p>
-        : !matches.length ? <p role="status">{items?.length ? 'No matches. Try a shorter search.' : 'No semesters have been shared yet.'}</p>
+        : !matches.length ? <p role="status">{listing ? 'This listing is no longer available.'
+          : items?.length ? 'No matches. Try a shorter search.' : 'No semesters have been shared yet.'}</p>
         : matches.map(item => <SemesterCard key={item.id} item={item} />)}
       <Link to="/semesters" className="app-button">Share or manage your semesters</Link>
     </div>

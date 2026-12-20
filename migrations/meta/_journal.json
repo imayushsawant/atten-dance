@@ -15,6 +15,13 @@
       "when": 1797789316246,
       "tag": "0001_community",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797793014166,
+      "tag": "0002_semester_communities",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,8 @@ import {
   ChevronUpIcon,
 } from '@/components/icons';
 import type { CommunitySemester, CalculationMethod } from '@/lib/api';
-import { api, requestErrorMessage } from '@/lib/api';
+import { api, classDetailsFromForm, requestErrorMessage } from '@/lib/api';
+import { CommunityClassFields } from '@/components/community-class-fields';
 import { cn } from '@/lib/utils';
 
 type SubjectInput = {
@@ -27,6 +28,7 @@ export default function CreateSemester() {
   const [threshold, setThreshold] = useState(template?.threshold ?? 75);
   const [calculationMethod, setCalculationMethod] = useState<CalculationMethod | null>(template?.calculationMethod ?? null);
   const [expandedMethod, setExpandedMethod] = useState<CalculationMethod | null>(null);
+  const [includeClassDetails, setIncludeClassDetails] = useState(false);
 
   function toggleExpand(method: CalculationMethod, e: React.MouseEvent) {
     e.stopPropagation();
@@ -54,7 +56,7 @@ export default function CreateSemester() {
     );
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
 
@@ -88,6 +90,8 @@ export default function CreateSemester() {
         name: name.trim(),
         threshold,
         calculationMethod,
+        sourceListingId: template?.id,
+        classDetails: includeClassDetails ? classDetailsFromForm(new FormData(e.currentTarget)) : undefined,
         subjects: validSubjects.map((s) => ({
           name: s.name.trim(),
           hasLecture: s.hasLecture,
@@ -131,6 +135,16 @@ export default function CreateSemester() {
             />
           </div>
         </div>
+
+        {!template && (
+          <div className="app-panel p-5 space-y-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={includeClassDetails} onChange={event => setIncludeClassDetails(event.target.checked)} />
+              Add class details for Community (optional)
+            </label>
+            {includeClassDetails && <CommunityClassFields />}
+          </div>
+        )}
 
         {/* Threshold */}
         <div className="app-panel p-5">

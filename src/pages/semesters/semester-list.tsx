@@ -14,7 +14,7 @@ import {
   DownloadIcon,
   CopyIcon,
 } from '@/components/icons';
-import { ApiError, api, requestErrorMessage } from '@/lib/api';
+import { ApiError, api, communityListingPath, requestErrorMessage } from '@/lib/api';
 import type { Semester } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -228,9 +228,14 @@ export default function SemesterList() {
                     <p className="text-xs text-text-muted mt-0.5">
                       Target Threshold: {sem.threshold}%
                     </p>
-                    <button className="mt-2 text-xs underline underline-offset-4" onClick={() => setListing(sem)}>
-                      {sem.listing ? 'Manage community listing' : 'List in community'}
-                    </button>
+                    {sem.community?.listingId && !sem.listing ? (
+                      <Link className="mt-2 inline-block text-xs underline underline-offset-4"
+                        to={communityListingPath(sem.community.listingId)}>View listing</Link>
+                    ) : (
+                      <button className="mt-2 text-xs underline underline-offset-4" onClick={() => setListing(sem)}>
+                        {sem.listing ? 'Manage community listing' : 'List in community'}
+                      </button>
+                    )}
                   </div>
                 </div>
 

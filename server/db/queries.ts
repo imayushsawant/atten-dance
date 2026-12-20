@@ -7,17 +7,8 @@ import { eq, and, desc, asc, inArray } from 'drizzle-orm';
 //  SEMESTERS
 // ════════════════════════════════════════════════════════════
 
-export async function getAllSemesters(userId: string) {
-  return db.select().from(semesters).where(eq(semesters.userId, userId)).orderBy(desc(semesters.createdAt));
-}
-
 export async function getSemesterById(id: string) {
   const rows = await db.select().from(semesters).where(eq(semesters.id, id));
-  return rows[0];
-}
-
-export async function getSemesterByShareCode(shareCode: string) {
-  const rows = await db.select().from(semesters).where(eq(semesters.shareCode, shareCode));
   return rows[0];
 }
 
@@ -25,11 +16,6 @@ export async function getActiveSemester(userId: string) {
   const rows = await db.select().from(semesters).where(
     and(eq(semesters.userId, userId), eq(semesters.isActive, true))
   );
-  return rows[0];
-}
-
-export async function createSemester(data: NewSemester) {
-  const rows = await db.insert(semesters).values({ ...data, communityPrompt: 2 }).returning();
   return rows[0];
 }
 
@@ -72,11 +58,6 @@ export async function getSubjectById(id: string) {
 export async function createSubject(data: NewSubject) {
   const rows = await db.insert(subjects).values(data).returning();
   return rows[0];
-}
-
-export async function createSubjects(data: NewSubject[]) {
-  if (data.length === 0) return [];
-  return db.insert(subjects).values(data).returning();
 }
 
 export async function updateSubject(id: string, data: Partial<NewSubject>) {

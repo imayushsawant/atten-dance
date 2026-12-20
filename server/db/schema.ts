@@ -1,4 +1,6 @@
-import { jsonb, pgTable, text, integer, boolean, timestamp, index } from 'drizzle-orm/pg-core';
+import { isNotNull } from 'drizzle-orm';
+import { jsonb, pgTable, text, integer, boolean, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import type { ClassDetails } from '../lib/community-semester.js';
 
 // ─── BetterAuth Tables ───────────────────────────────────
 export const users = pgTable('users', {
@@ -53,6 +55,13 @@ export const verification = pgTable('verification', {
 });
 
 // ─── Semesters ───────────────────────────────────────────
+export const semesterCommunities = pgTable('semester_communities', {
+  id: text('id').primaryKey(),
+  classKey: text('class_key').unique(),
+  classDetails: jsonb('class_details').$type<ClassDetails>(),
+  firstListedAt: timestamp('first_listed_at', { withTimezone: true }),
+});
+
 export const semesters = pgTable('semesters', {
   id: text('semester_id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -63,12 +72,15 @@ export const semesters = pgTable('semesters', {
     .notNull()
     .default('split_average'),
   communityPrompt: integer('community_prompt').notNull().default(0),
+  communityPromptedAt: timestamp('community_prompted_at', { withTimezone: true }),
+  communityId: text('community_id').references(() => semesterCommunities.id),
   listing: jsonb('listing').$type<{
     id: string;
     name: string;
     college: string;
     department: string;
     year: string;
+    semesterNumber?: number;
     threshold: number;
     calculationMethod: 'total_sessions' | 'split_average';
     subjects: { name: string; hasLab: boolean; hasLecture: boolean }[];
@@ -78,6 +90,8 @@ export const semesters = pgTable('semesters', {
 }, (table) => [
   index('semesters_user_id_idx').on(table.userId),
   index('semesters_user_id_is_active_idx').on(table.userId, table.isActive),
+  index('semesters_community_id_idx').on(table.communityId, table.userId),
+  uniqueIndex('semesters_community_listing_idx').on(table.communityId).where(isNotNull(table.listing)),
 ]);
 
 // ─── Subjects ────────────────────────────────────────────

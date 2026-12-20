@@ -117,6 +117,13 @@
   padding-bottom: max(var(--space-block), env(safe-area-inset-bottom, 0px));
 }
 .workspace-toast { left: calc(50% + var(--rail-width) / 2); transition: left 220ms var(--ease-dock); }
+.workspace-toast.community-reminder {
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
 
 @media (max-width: 760px) {
   :root { --workspace-tab-height: 64px; }
@@ -171,6 +178,10 @@
   .workspace-tab[data-primary] .workspace-tab-icon { background: var(--primary); color: var(--on-primary); }
   .workspace-toast, #root:has(.workspace) .pwa-update {
     inset-block-end: calc(var(--workspace-tab-height) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .workspace-toast.community-reminder {
+    inset-block-end: calc(var(--workspace-tab-height) + env(safe-area-inset-bottom, 0px) + 72px);
   }
 
   .workspace-drawer[open] {
